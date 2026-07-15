@@ -204,6 +204,7 @@ class DetailPagesTest < ApplicationSystemTestCase
     with_mocked_cli do |cli|
       project = { name: "pi-manager", path: "/home/pi/pi-manager", execution_count: 12, latest_status: "running", executions: [] }
       cli.define_singleton_method(:projects) { [ project ] }
+      cli.define_singleton_method(:executions) { [] }
       visit pi_instance_path("pi-manager")
     end
 
@@ -218,6 +219,7 @@ class DetailPagesTest < ApplicationSystemTestCase
     with_mocked_cli do |cli|
       project = { name: "pi-manager", path: "/home/pi/pi-manager", execution_count: 12, latest_status: "running", executions: [] }
       cli.define_singleton_method(:projects) { [ project ] }
+      cli.define_singleton_method(:executions) { [] }
       visit pi_instance_path("pi-manager")
     end
 
@@ -227,13 +229,15 @@ class DetailPagesTest < ApplicationSystemTestCase
   test "pi instance detail page shows execution history when executions are present" do
     with_mocked_cli do |cli|
       project = {
-        name: "pi-manager", path: "/home/pi/pi-manager", execution_count: 2, latest_status: "running",
-        executions: [
-          { id: "exec-001", status: "completed", command: "chat", timestamp: "2026-07-15 09:00", elapsed_time: "30s" },
-          { id: "exec-002", status: "running",   command: "research", timestamp: "2026-07-15 10:00", elapsed_time: "1m 12s" }
-        ]
+        name: "pi-manager", path: "/home/pi/pi-manager", execution_count: 2, latest_status: "running"
       }
       cli.define_singleton_method(:projects) { [ project ] }
+      cli.define_singleton_method(:executions) do
+        [
+          { id: "exec-001", status: "completed", command: "chat", project: "pi-manager", timestamp: "2026-07-15 09:00", elapsed_time: "30s" },
+          { id: "exec-002", status: "running",   command: "research", project: "pi-manager", timestamp: "2026-07-15 10:00", elapsed_time: "1m 12s" }
+        ]
+      end
       visit pi_instance_path("pi-manager")
     end
 
@@ -250,6 +254,7 @@ class DetailPagesTest < ApplicationSystemTestCase
     with_mocked_cli do |cli|
       project = { name: "empty-instance", path: "/home/pi/empty", execution_count: 0, latest_status: nil, executions: [] }
       cli.define_singleton_method(:projects) { [ project ] }
+      cli.define_singleton_method(:executions) { [] }
       visit pi_instance_path("empty-instance")
     end
 
@@ -262,6 +267,7 @@ class DetailPagesTest < ApplicationSystemTestCase
     with_mocked_cli do |cli|
       project = { name: "pi-manager", path: "/home/pi/pi-manager", execution_count: 12, latest_status: "running", executions: [] }
       cli.define_singleton_method(:projects) { [ project ] }
+      cli.define_singleton_method(:executions) { [] }
       visit pi_instance_path("pi-manager")
     end
 
@@ -275,6 +281,7 @@ class DetailPagesTest < ApplicationSystemTestCase
     with_mocked_cli do |cli|
       project = { name: "my-custom-instance", path: "/home/pi/custom", execution_count: 3, latest_status: "completed", executions: [] }
       cli.define_singleton_method(:projects) { [ project ] }
+      cli.define_singleton_method(:executions) { [] }
       visit pi_instance_path("my-custom-instance")
     end
 
@@ -367,11 +374,10 @@ class DetailPagesTest < ApplicationSystemTestCase
     end
 
     within ".execution-card[data-status='running']" do
-      # The cancel action is a button_to that generates a form with action ending in /cancel
-      assert_selector "form[action$='/cancel']", text: "Cancel"
+      assert_selector "button[data-action*='card#cancel']", text: "Cancel"
     end
     within ".execution-card[data-status='pending']" do
-      assert_selector "form[action$='/cancel']", text: "Cancel"
+      assert_selector "button[data-action*='card#cancel']", text: "Cancel"
     end
   end
 
@@ -386,9 +392,7 @@ class DetailPagesTest < ApplicationSystemTestCase
 
     within ".execution-card[data-status='completed']" do
       assert_no_button "Reject"
-      # The reject form includes a Cancel <button type="button">,
-      # so we check for absence of the cancel *action* form specifically.
-      assert_no_selector "form[action$='/cancel']"
+      assert_no_selector "button[data-action*='card#cancel']"
     end
   end
 
