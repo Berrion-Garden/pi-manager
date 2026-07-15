@@ -7,6 +7,11 @@ export default class extends Controller {
   connect() {
     // Initialize with all cards visible
     this.activeStatus = "all"
+
+    // Re-apply filters when fleet controller refreshes the card grid
+    document.addEventListener('cards:updated', () => {
+      this.applyFilters(this.searchTarget.value.toLowerCase().trim(), this.activeStatus)
+    })
   }
 
   search() {

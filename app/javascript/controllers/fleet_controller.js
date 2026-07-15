@@ -65,40 +65,11 @@ export default class extends Controller {
       if (!grid) {
         // Grid not available, skip rendering but keep polling
       } else {
-        const activeFilter = document.querySelector('[data-filter-target="statusFilter"].active')
-        const activeStatus = activeFilter ? activeFilter.dataset.status : "all"
-        const searchInput = document.querySelector('[data-filter-target="search"]')
-        const searchQuery = searchInput ? searchInput.value.toLowerCase().trim() : ""
-
         let cardsHtml = ""
-        let visibleCount = 0
         executions.forEach(exec => {
-          const matched = this.matchesFilter(exec, activeStatus, searchQuery)
-          if (matched) visibleCount++
           cardsHtml += CardRenderer.buildCardHtml(exec) + '\n'
         })
         grid.innerHTML = cardsHtml
-
-        let emptyEl = document.querySelector(".empty-filter-state")
-        if (visibleCount === 0 && executions.length > 0) {
-          if (!emptyEl) {
-            emptyEl = document.createElement("div")
-            emptyEl.className = "empty-filter-state col-span-full text-center py-16"
-            emptyEl.innerHTML = `
-              <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-800 mb-3">
-                <svg class="w-6 h-6 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
-              </div>
-              <p class="text-slate-400 text-sm">No executions match your filters.</p>
-              <p class="text-slate-500 text-xs mt-1">Try adjusting your search or status filter.</p>
-            `
-            grid.appendChild(emptyEl)
-          }
-          emptyEl.style.display = ""
-        } else if (emptyEl) {
-          emptyEl.style.display = "none"
-        }
       }
 
       if (this.hasStatusIndicatorTarget) {
@@ -108,6 +79,9 @@ export default class extends Controller {
 
       const healthDot = document.getElementById("health-dot")
       if (healthDot) healthDot.className = "inline-block w-2 h-2 rounded-full bg-emerald-500"
+
+      // Notify filter controller to re-apply current filters to the new DOM
+      document.dispatchEvent(new CustomEvent('cards:updated'))
 
       this._consecutiveFailures = 0
     } catch (e) {
@@ -123,15 +97,7 @@ export default class extends Controller {
     }
   }
 
-  matchesFilter(exec, status, query) {
-    if (status !== "all" && exec.status !== status) return false
-    if (query) {
-      const searchable = [exec.id, exec.project, exec.command, exec.status].filter(Boolean).join(" ").toLowerCase()
-      if (!searchable.includes(query)) return false
-    }
-    return true
-  }
-
+  // Removed: matchesFilter — now owned by filter_controller via cards:updated event
   updateStat(selector, value) {
     const el = document.querySelector(selector)
     if (el) el.textContent = value

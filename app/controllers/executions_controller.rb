@@ -14,7 +14,9 @@ class ExecutionsController < ApplicationController
     @instances = []
   rescue StandardError => e
     Rails.logger.error("Failed to load executions index: #{e.message}")
-    @instances = []
+    @executions = [] unless defined?(@executions)
+    @stats = ExecutionStatsService.call([]) unless defined?(@stats)
+    @instances = [] unless defined?(@instances)
   end
 
   def show
