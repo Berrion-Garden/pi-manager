@@ -3,7 +3,18 @@ require "timeout"
 
 module PiManager
   class CliHelper
-    Result = Struct.new(:stdout, :stderr, :status, :success?, :id, :approved, :rejected, :reason)
+    Result = Struct.new(:stdout, :stderr, :status, :success?, :id, :approved, :rejected, :reason, keyword_init: true)
+
+    class Error < StandardError
+      attr_reader :stderr, :status, :id
+
+      def initialize(message = nil, stderr: nil, status: nil, id: nil)
+        @stderr = stderr
+        @status = status
+        @id = id
+        super(message || stderr || "CLI error")
+      end
+    end
 
     attr_accessor :cli_path
 
@@ -16,33 +27,33 @@ module PiManager
         stdout, stderr, status = Open3.capture3(cli_path, command, *args)
 
         Result.new(
-          stdout,
-          stderr,
-          status.exitstatus,
-          status.success?
+          stdout: stdout,
+          stderr: stderr,
+          status: status.exitstatus,
+          success?: status.success?
         )
       end
     rescue Timeout::Error
       Result.new(
-        "",
-        "CLI timed out after 30 seconds",
-        124,
-        false
+        stdout: "",
+        stderr: "CLI timed out after 30 seconds",
+        status: 124,
+        success?: false
       )
     rescue Errno::ENOENT => e
       Result.new(
-        "",
-        "CLI not found: #{cli_path} - #{e.message}",
-        127,
-        false
+        stdout: "",
+        stderr: "CLI not found: #{cli_path} - #{e.message}",
+        status: 127,
+        success?: false
       )
     # Catching StandardError for infrastructure availability failures (CLI binary issues, permissions, etc.)
-    rescue => e
+    rescue StandardError => e
       Result.new(
-        "",
-        "Error executing CLI: #{e.message}",
-        1,
-        false
+        stdout: "",
+        stderr: "Error executing CLI: #{e.message}",
+        status: 1,
+        success?: false
       )
     end
 
@@ -96,7 +107,8 @@ module PiManager
         timestamp: parsed["timestamp"],
         graph_name: parsed["graph_name"],
         working_directory: parsed["working_directory"],
-        active_node: parsed["active_node"]
+        active_node: parsed["active_node"],
+        error: nil
       }
     end
 

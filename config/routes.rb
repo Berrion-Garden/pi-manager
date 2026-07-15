@@ -1,16 +1,25 @@
 Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
-  resources :executions, only: [:index], defaults: { format: :json } do
+  resources :executions, only: [:index, :show] do
+    collection do
+      get :list
+    end
+
     member do
-      get :status
       get :logs
-      post :approve
-      post :reject
+    end
+
+    defaults format: :json do
+      member do
+        get :status
+        post :approve
+        post :reject
+      end
     end
   end
 
-  resources :pi_instances, only: [:index, :show], defaults: { format: :json }
+  resources :pi_instances, only: [:index, :show]
 
   root "executions#index"
 end

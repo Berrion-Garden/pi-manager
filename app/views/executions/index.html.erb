@@ -1,0 +1,37 @@
+<h1 class="text-2xl font-bold mb-6">Executions</h1>
+
+<div class="flex gap-6 mb-6 text-sm">
+  <span class="px-3 py-1 rounded bg-slate-800">Total: <strong><%= @stats[:total] %></strong></span>
+  <span class="px-3 py-1 rounded bg-slate-800">Running: <strong><%= @stats[:running] %></strong></span>
+  <span class="px-3 py-1 rounded bg-slate-800">Gates: <strong><%= @stats[:gates] %></strong></span>
+  <span class="px-3 py-1 rounded bg-slate-800">Errors: <strong><%= @stats[:errors] %></strong></span>
+</div>
+
+<table class="w-full text-left border-collapse">
+  <thead>
+    <tr class="border-b border-slate-700 text-slate-400 text-sm uppercase">
+      <th class="py-2 pr-4">ID</th>
+      <th class="py-2 pr-4">Status</th>
+      <th class="py-2 pr-4">Command</th>
+      <th class="py-2">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @executions.each do |execution| %>
+      <tr class="border-b border-slate-800 hover:bg-slate-800/50">
+        <td class="py-3 pr-4 font-mono text-sm"><%= execution[:id] %></td>
+        <td class="py-3 pr-4">
+          <span class="inline-block w-2 h-2 rounded-full <%= status_dot_class(execution[:status]) %> mr-2"></span>
+          <%= status_label(execution[:status]) %>
+        </td>
+        <td class="py-3 pr-4 font-mono text-sm"><%= execution[:command] %></td>
+        <td class="py-3">
+          <%= link_to "Show", execution_path(execution[:id]), class: "text-blue-400 hover:text-blue-300 mr-3" %>
+          <%= link_to "Logs", logs_execution_path(execution[:id]), class: "text-blue-400 hover:text-blue-300 mr-3" %>
+          <%= button_to "Approve", approve_execution_path(execution[:id]), method: :post, class: "inline text-green-400 hover:text-green-300 mr-3" %>
+          <%= button_to "Reject", reject_execution_path(execution[:id]), method: :post, class: "inline text-red-400 hover:text-red-300" %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

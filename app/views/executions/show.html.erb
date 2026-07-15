@@ -1,0 +1,51 @@
+<h1 class="text-2xl font-bold mb-6">Execution <%= @execution[:id] %></h1>
+
+<div class="grid grid-cols-2 gap-4 max-w-2xl mb-8">
+  <div class="bg-slate-800 rounded p-4">
+    <span class="text-slate-400 text-xs uppercase block mb-1">ID</span>
+    <span class="font-mono"><%= @execution[:id] %></span>
+  </div>
+
+  <div class="bg-slate-800 rounded p-4">
+    <span class="text-slate-400 text-xs uppercase block mb-1">Status</span>
+    <span>
+      <span class="inline-block w-2 h-2 rounded-full <%= status_dot_class(@execution[:status]) %> mr-2"></span>
+      <%= status_label(@execution[:status]) %>
+    </span>
+  </div>
+
+  <div class="bg-slate-800 rounded p-4">
+    <span class="text-slate-400 text-xs uppercase block mb-1">Command</span>
+    <span class="font-mono"><%= @execution[:command] %></span>
+  </div>
+
+  <div class="bg-slate-800 rounded p-4">
+    <span class="text-slate-400 text-xs uppercase block mb-1">Project</span>
+    <span><%= @execution[:project] %></span>
+  </div>
+
+  <div class="bg-slate-800 rounded p-4">
+    <span class="text-slate-400 text-xs uppercase block mb-1">Timestamp</span>
+    <span><%= @execution[:timestamp] %></span>
+  </div>
+
+  <div class="bg-slate-800 rounded p-4">
+    <span class="text-slate-400 text-xs uppercase block mb-1">Graph Name</span>
+    <span><%= @execution[:graph_name] %></span>
+  </div>
+
+  <div class="bg-slate-800 rounded p-4">
+    <span class="text-slate-400 text-xs uppercase block mb-1">Working Directory</span>
+    <span class="font-mono text-sm"><%= @execution[:working_directory] %></span>
+  </div>
+
+  <div class="bg-slate-800 rounded p-4">
+    <span class="text-slate-400 text-xs uppercase block mb-1">Active Node</span>
+    <span><%= @execution[:active_node] %></span>
+  </div>
+</div>
+
+<div class="flex gap-4">
+  <%= link_to "Back to Executions", executions_path, class: "text-blue-400 hover:text-blue-300" %>
+  <%= link_to "View Logs", logs_execution_path(@execution[:id]), class: "text-blue-400 hover:text-blue-300" %>
+</div>

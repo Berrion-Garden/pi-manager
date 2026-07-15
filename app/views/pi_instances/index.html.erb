@@ -1,0 +1,31 @@
+<h1 class="text-2xl font-bold mb-6">Pi Instances</h1>
+
+<table class="w-full text-left border-collapse">
+  <thead>
+    <tr class="border-b border-slate-700 text-slate-400 text-sm uppercase">
+      <th class="py-2 pr-4">Name</th>
+      <th class="py-2 pr-4">Path</th>
+      <th class="py-2 pr-4">Execution Count</th>
+      <th class="py-2">Latest Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @projects.each do |project| %>
+      <tr class="border-b border-slate-800 hover:bg-slate-800/50">
+        <td class="py-3 pr-4 font-mono text-sm">
+          <%= link_to project[:name], pi_instance_path(project[:name]), class: "text-blue-400 hover:text-blue-300" %>
+        </td>
+        <td class="py-3 pr-4 font-mono text-sm"><%= project[:path] %></td>
+        <td class="py-3 pr-4"><%= project[:execution_count] %></td>
+        <td class="py-3">
+          <% if project[:latest_status] %>
+            <span class="inline-block w-2 h-2 rounded-full <%= status_dot_class(project[:latest_status]) %> mr-2"></span>
+            <%= status_label(project[:latest_status]) %>
+          <% else %>
+            <span class="text-slate-500">—</span>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

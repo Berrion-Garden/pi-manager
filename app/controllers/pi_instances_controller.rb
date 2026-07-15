@@ -1,9 +1,22 @@
 class PiInstancesController < ApplicationController
+  include ErrorHandling
+
+  before_action :set_cli_helper
+
   def index
-    raise NotImplementedError, "PiInstancesController#index not yet wired to CliHelper"
+    @projects = @cli_helper.projects
   end
 
   def show
-    raise NotImplementedError, "PiInstancesController#show not yet wired to CliHelper"
+    @project = @cli_helper.projects.find { |p| p[:name] == params[:id] || p[:name].to_s == params[:id].to_s }
+    if @project.nil?
+      render file: Rails.root.join("public/404.html"), status: :not_found
+    end
+  end
+
+  private
+
+  def set_cli_helper
+    @cli_helper = PiManager::CliHelper.new
   end
 end
