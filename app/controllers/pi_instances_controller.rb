@@ -1,5 +1,4 @@
 class PiInstancesController < ApplicationController
-  include ErrorHandling
 
   before_action :set_cli_helper
 

@@ -29,16 +29,23 @@
 - Commit: ccbd983
 
 ## Milestone 5: Remediation — Review Feedback Fixes
-- Status: PARTIAL (1 critical item remains)
+- Status: COMPLETE
 - Attempt: 1
-- Summary: Most review fixes applied successfully: GATE_STATUSES updated to real CLI values, explicit rescue in executions_controller, CardRenderer extracted from fleet_controller.js, dead code removed (error_handling concern, executions_helper), pi_instances_controller calls @cli_helper.projects once. All tests pass.
-- Remaining Issue: pi_instances#index was NOT updated with explicit `rescue StandardError` pattern — the error_handling concern's `rescue_from StandardError` was removed, but the index action still needs its own inline rescue.
+- Summary: GATE_STATUSES updated to real CLI values, explicit rescue in executions_controller, CardRenderer extracted from fleet_controller.js, error_handling concern trimmed (render_json helpers removed), executions_helper cleaned (stats_from_executions wrapper removed), pi_instances_controller calls @cli_helper.projects once. pi_instances#index rescue fixed in M6.
+- Note: Log previously claimed "dead code removed" for error_handling and executions_helper — corrected. Both files still exist; error_handling was trimmed, executions_helper is actively used by views.
 - Test Results: PASS — 76 unit tests, 44 system tests, 0 failures
 - Commit: b002b0e
 
 ## Milestone 6: Remediation Part 2 — pi_instances#index Explicit Rescue
+- Status: COMPLETE
+- Attempt: 1
+- Summary: Added explicit `rescue StandardError => e` in pi_instances#index with logging and graceful `@projects = []` fallback, matching executions#index pattern. Verified by both code quality and architecture reviewers.
+- Test Results: PASS — 70 runs, 264 assertions, 0 failures, 0 errors
+- Commit: a2fe112
+
+## Milestone 7: Remediation Part 3 — Review Feedback (error_handling dual paths, CardRenderer data-action gaps)
 - Status: PENDING
 - Attempt: 0
-- Summary: Add explicit rescue to pi_instances#index matching the pattern applied to executions#index
+- Summary: Three review findings to fix: (1) error_handling.rb concern coexists with explicit inline rescues creating dual error-handling paths — pick one pattern; (2) CardRenderer approve/reject forms missing Stimulus data-action bindings; (3) execution log M5 summary corrected above.
 - Test Results:
 - Commit:

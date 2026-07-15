@@ -101,7 +101,7 @@ export default class CardRenderer {
     <form action="/executions/${id}/approve" method="post" class="inline" data-turbo="false">
       <input type="hidden" name="_method" value="post">
       <input type="hidden" name="authenticity_token" value="${csrf}">
-      <button type="submit" class="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors">
+      <button type="submit" data-action="click->card#approve" class="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
         </svg>
@@ -126,7 +126,7 @@ export default class CardRenderer {
 
   ${isGate ? `
   <div data-card-target="rejectForm" class="hidden mt-2 pt-2 border-t border-slate-800/50">
-    <form action="/executions/${id}/reject" method="post" class="flex gap-2" data-turbo="false">
+    <form action="/executions/${id}/reject" method="post" class="flex gap-2" data-turbo="false" data-action="submit->card#reject">
       <input type="hidden" name="_method" value="post">
       <input type="hidden" name="authenticity_token" value="${csrf}">
       <input type="text" name="reason" placeholder="Rejection reason..." required maxlength="1000"

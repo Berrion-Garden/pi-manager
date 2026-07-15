@@ -1,5 +1,4 @@
 class ExecutionsController < ApplicationController
-  include ErrorHandling
 
   before_action :set_cli_helper
 
@@ -27,6 +26,9 @@ class ExecutionsController < ApplicationController
 
   def list
     render json: @cli_helper.executions
+  rescue StandardError => e
+    Rails.logger.error("Failed to list executions: #{e.message}")
+    render json: { error: "CLI unreachable" }, status: :service_unavailable
   end
 
   def status
@@ -50,6 +52,9 @@ class ExecutionsController < ApplicationController
     else
       render json: { error: result.stderr }, status: :bad_gateway
     end
+  rescue StandardError => e
+    Rails.logger.error("Failed to approve execution #{params[:id]}: #{e.message}")
+    render json: { error: "CLI unreachable" }, status: :service_unavailable
   end
 
   def reject
@@ -59,6 +64,12 @@ class ExecutionsController < ApplicationController
     else
       render json: { error: result.stderr }, status: :bad_gateway
     end
+  rescue ArgumentError => e
+    Rails.logger.error("Failed to reject execution #{params[:id]}: #{e.message}")
+    render json: { error: e.message }, status: :unprocessable_entity
+  rescue StandardError => e
+    Rails.logger.error("Failed to reject execution #{params[:id]}: #{e.message}")
+    render json: { error: "CLI unreachable" }, status: :service_unavailable
   end
 
   def cancel
@@ -68,6 +79,9 @@ class ExecutionsController < ApplicationController
     else
       render json: { error: result.stderr }, status: :bad_gateway
     end
+  rescue StandardError => e
+    Rails.logger.error("Failed to cancel execution #{params[:id]}: #{e.message}")
+    render json: { error: "CLI unreachable" }, status: :service_unavailable
   end
 
   def launch
@@ -81,6 +95,9 @@ class ExecutionsController < ApplicationController
     else
       render json: { error: result.stderr }, status: :bad_gateway
     end
+  rescue StandardError => e
+    Rails.logger.error("Failed to launch execution: #{e.message}")
+    render json: { error: "CLI unreachable" }, status: :service_unavailable
   end
 
   private
