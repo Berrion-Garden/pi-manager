@@ -64,19 +64,4 @@ class ExecutionsHelperTest < ActionView::TestCase
   test "status_label fallback for unknown status" do
     assert_equal "Unknown", status_label("unknown")
   end
-
-  test "format_timestamp returns nil for nil input" do
-    assert_nil format_timestamp(nil)
-  end
-
-  test "format_timestamp returns string for valid timestamp" do
-    time = 5.minutes.ago
-    result = format_timestamp(time)
-    assert_includes result, "ago"
-  end
-
-  test "format_timestamp falls back to to_s on unparseable input" do
-    result = format_timestamp(true)
-    assert_equal "true", result
-  end
 end

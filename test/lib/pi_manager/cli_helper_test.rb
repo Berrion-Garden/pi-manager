@@ -358,29 +358,5 @@ module PiManager
         assert_equal "my-project", results[0][:name]
       end
     end
-
-    # ── doctor ──────────────────────────────────────────────────────
-
-    test "doctor returns Result with stdout on success" do
-      helper = PiManager::CliHelper.new
-
-      stub_open3(stdout: "all systems good", success: true, exitstatus: 0) do
-        result = helper.doctor
-
-        assert result.success?
-        assert_equal "all systems good", result.stdout
-      end
-    end
-
-    test "doctor returns failed Result on failure" do
-      helper = PiManager::CliHelper.new
-
-      stub_open3(stderr: "error msg", success: false, exitstatus: 1) do
-        result = helper.doctor
-
-        assert_not result.success?
-        assert_match(/error msg/, result.stderr)
-      end
-    end
   end
 end

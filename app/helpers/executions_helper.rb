@@ -45,15 +45,6 @@ module ExecutionsHelper
     STATUS_LABELS[status.to_s] || status.to_s.humanize
   end
 
-  def format_timestamp(ts)
-    return nil if ts.nil?
-    return ts.to_s unless ts.respond_to?(:to_time)
-
-    time_ago_in_words(ts) + " ago"
-  rescue ArgumentError, TypeError
-    ts.to_s
-  end
-
   def running?(status)
     status.to_s == "running"
   end

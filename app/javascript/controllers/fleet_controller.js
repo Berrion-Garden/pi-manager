@@ -180,12 +180,10 @@ export default class extends Controller {
           </div>
           <div class="flex items-center gap-2 mt-3">
             <form action="/executions/${g.id}/approve" method="post" class="inline" data-turbo="false">
-              <input type="hidden" name="_method" value="post">
               <input type="hidden" name="authenticity_token" value="${csrf}">
               <button type="submit" class="px-3 py-1.5 rounded-md text-xs font-medium bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors">✅ Approve</button>
             </form>
             <form action="/executions/${g.id}/reject" method="post" class="inline-flex items-center gap-2" data-turbo="false">
-              <input type="hidden" name="_method" value="post">
               <input type="hidden" name="authenticity_token" value="${csrf}">
               <input type="text" name="reason" placeholder="Reason..." required
                      class="px-2 py-1.5 bg-slate-800 border border-slate-700 rounded text-xs text-slate-100 placeholder-slate-500 w-32">

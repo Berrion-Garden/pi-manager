@@ -166,9 +166,5 @@ module PiManager
       args << "--directory" << directory.to_s if directory.present?
       execute("run", *args)
     end
-
-    def doctor
-      execute("doctor")
-    end
   end
 end
