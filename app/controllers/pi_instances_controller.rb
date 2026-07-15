@@ -14,7 +14,7 @@ class PiInstancesController < ApplicationController
 
   def show
     @instances = @cli_helper.projects
-    @project = @instances.find { |p| p[:name] == params[:id] || p[:name].to_s == params[:id].to_s || p[:id] == params[:id] }
+    @project = @instances.find { |p| p[:name] == params[:id] || p[:id] == params[:id] }
     if @project.nil?
       render file: Rails.root.join("public/404.html"), status: :not_found
       return

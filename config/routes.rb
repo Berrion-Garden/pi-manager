@@ -12,6 +12,7 @@ Rails.application.routes.draw do
       post :cancel
     end
 
+    # JSON status endpoint for external tooling / debugging
     defaults format: :json do
       member do
         get :status

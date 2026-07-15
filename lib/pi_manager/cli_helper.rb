@@ -16,10 +16,11 @@ module PiManager
       end
     end
 
-    attr_accessor :cli_path
+    attr_accessor :cli_path, :cache
 
     def initialize(cli_path: "bob_26")
       @cli_path = cli_path
+      @cache = Rails.cache
     end
 
     def execute(command, *args)
@@ -43,25 +44,27 @@ module PiManager
     # ── Executions ────────────────────────────────────────────────
 
     def executions
-      result = execute("executions")
-      return [] unless result.success?
+      @cache.fetch("cli/executions", expires_in: 3.seconds) do
+        result = execute("executions")
+        next [] unless result.success?
 
-      result.stdout.each_line.filter_map do |line|
-        line_stripped = line.strip
-        next if line_stripped.empty?
-        next if line_stripped.start_with?("ID", "--", "─", "Totals:", "Details:", "Attach:")
+        result.stdout.each_line.filter_map do |line|
+          line_stripped = line.strip
+          next if line_stripped.empty?
+          next if line_stripped.start_with?("ID", "--", "─", "Totals:", "Details:", "Attach:")
 
-        parts = line_stripped.split(/\s{2,}/)
-        next if parts.length < 5
+          parts = line_stripped.split(/\s{2,}/)
+          next if parts.length < 5
 
-        {
-          id: parts[0],
-          status: parts[1],
-          command: parts[2],
-          project: parts[3],
-          elapsed_time: parts[4],
-          active_node: parts[5]
-        }
+          {
+            id: parts[0],
+            status: parts[1],
+            command: parts[2],
+            project: parts[3],
+            elapsed_time: parts[4],
+            active_node: parts[5]
+          }
+        end
       end
     end
 
@@ -132,29 +135,31 @@ module PiManager
     # ── Projects ──────────────────────────────────────────────────
 
     def projects
-      result = execute("projects")
-      return [] unless result.success?
+      @cache.fetch("cli/projects", expires_in: 10.seconds) do
+        result = execute("projects")
+        next [] unless result.success?
 
-      result.stdout.each_line.filter_map do |line|
-        line_stripped = line.strip
-        next if line_stripped.empty?
-        next if line_stripped.start_with?("ID", "--", "─") || line_stripped.match?(/^\d+ project/) || line_stripped.start_with?("Templates:")
+        result.stdout.each_line.filter_map do |line|
+          line_stripped = line.strip
+          next if line_stripped.empty?
+          next if line_stripped.start_with?("ID", "--", "─") || line_stripped.match?(/^\d+ project/) || line_stripped.start_with?("Templates:")
 
-        parts = line_stripped.split(/\s{2,}/)
-        next if parts.length < 3
+          parts = line_stripped.split(/\s{2,}/)
+          next if parts.length < 3
 
-        {
-          id: parts[0],
-          name: parts[1],
-          path: parts[3] || parts[2],
-          execution_count: nil,
-          latest_status: nil,
-          executions: nil
-        }
+          {
+            id: parts[0],
+            name: parts[1],
+            path: parts[3] || parts[2],
+            execution_count: nil,
+            latest_status: nil,
+            executions: nil
+          }
+        end
       end
     end
 
-    # ── Cancel / Launch / Doctor ──────────────────────────────────
+    # ── Cancel / Launch ──────────────────────────────────────────
 
     def cancel(id)
       execute("cancel", id.to_s)
