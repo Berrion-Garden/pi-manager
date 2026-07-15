@@ -1,5 +1,6 @@
 require "test_helper"
 require "ostruct"
+require "minitest/mock"
 
 module PiManager
   class CliHelperTest < ActiveSupport::TestCase
@@ -356,6 +357,195 @@ module PiManager
 
         assert_equal 1, results.length
         assert_equal "my-project", results[0][:name]
+      end
+    end
+
+    # ── cache: key names ───────────────────────────────────────────────
+
+    test "executions uses cache key with cli_path discriminator" do
+      mock_cache = Minitest::Mock.new
+      mock_cache.expect(:read, nil) { |key| key == "cli/executions/bob_26" }
+      mock_cache.expect(:write, true) { |key, _, **| key == "cli/executions/bob_26" }
+      helper = PiManager::CliHelper.new(cache: mock_cache)
+
+      stub_open3(stdout: "ID  STATUS  COMMAND  PROJECT  ELAPSED  ACTIVE", success: true, exitstatus: 0) do
+        helper.executions
+      end
+
+      mock_cache.verify
+      assert true
+    end
+
+    test "projects uses cache key with cli_path discriminator" do
+      mock_cache = Minitest::Mock.new
+      mock_cache.expect(:read, nil) { |key| key == "cli/projects/bob_26" }
+      mock_cache.expect(:write, true) { |key, _, **| key == "cli/projects/bob_26" }
+      helper = PiManager::CliHelper.new(cache: mock_cache)
+
+      stub_open3(stdout: "ID  NAME  LANG  PATH", success: true, exitstatus: 0) do
+        helper.projects
+      end
+
+      mock_cache.verify
+      assert true
+    end
+
+    test "executions uses custom cli_path in cache key" do
+      mock_cache = Minitest::Mock.new
+      mock_cache.expect(:read, nil) { |key| key == "cli/executions//custom/cli" }
+      mock_cache.expect(:write, true) { |key, _, **| key == "cli/executions//custom/cli" }
+      helper = PiManager::CliHelper.new(cli_path: "/custom/cli", cache: mock_cache)
+
+      stub_open3(stdout: "ID  STATUS  COMMAND  PROJECT  ELAPSED  ACTIVE", success: true, exitstatus: 0) do
+        helper.executions
+      end
+
+      mock_cache.verify
+      assert true
+    end
+
+    # ── cache: TTL values ─────────────────────────────────────────────
+
+    test "executions cache TTL is 3 seconds" do
+      mock_cache = Minitest::Mock.new
+      mock_cache.expect(:read, nil) { |key| key == "cli/executions/bob_26" }
+      mock_cache.expect(:write, true) { |_, _, **opts| opts[:expires_in] == 3.seconds }
+      helper = PiManager::CliHelper.new(cache: mock_cache)
+
+      stub_open3(stdout: "ID  STATUS  COMMAND  PROJECT  ELAPSED  ACTIVE", success: true, exitstatus: 0) do
+        helper.executions
+      end
+
+      mock_cache.verify
+      assert true
+    end
+
+    test "projects cache TTL is 10 seconds" do
+      mock_cache = Minitest::Mock.new
+      mock_cache.expect(:read, nil) { |key| key == "cli/projects/bob_26" }
+      mock_cache.expect(:write, true) { |_, _, **opts| opts[:expires_in] == 10.seconds }
+      helper = PiManager::CliHelper.new(cache: mock_cache)
+
+      stub_open3(stdout: "ID  NAME  LANG  PATH", success: true, exitstatus: 0) do
+        helper.projects
+      end
+
+      mock_cache.verify
+      assert true
+    end
+
+    # ── cache: hit skips CLI call ─────────────────────────────────────
+
+    test "cache hit for executions returns cached data without calling execute" do
+      cached_data = [ { id: "99", status: "cached" } ]
+      mock_cache = Minitest::Mock.new
+      mock_cache.expect(:read, cached_data) { |key| key == "cli/executions/bob_26" }
+      helper = PiManager::CliHelper.new(cache: mock_cache)
+
+      result = helper.executions
+
+      assert_equal cached_data, result
+      mock_cache.verify
+    end
+
+    test "cache hit for projects returns cached data without calling execute" do
+      cached_data = [ { id: "99", name: "cached-project" } ]
+      mock_cache = Minitest::Mock.new
+      mock_cache.expect(:read, cached_data) { |key| key == "cli/projects/bob_26" }
+      helper = PiManager::CliHelper.new(cache: mock_cache)
+
+      result = helper.projects
+
+      assert_equal cached_data, result
+      mock_cache.verify
+    end
+
+    # ── cache: accessor override ──────────────────────────────────────
+
+    test "cache accessor can be overridden after construction" do
+      helper = PiManager::CliHelper.new
+      mock_cache = Minitest::Mock.new
+      mock_cache.expect(:read, nil) { |key| key == "cli/executions/bob_26" }
+      mock_cache.expect(:write, true) { |key, _, **| key == "cli/executions/bob_26" }
+
+      helper.cache = mock_cache
+      stub_open3(stdout: "ID  STATUS  COMMAND  PROJECT  ELAPSED  ACTIVE", success: true, exitstatus: 0) do
+        helper.executions
+      end
+
+      mock_cache.verify
+      assert true
+    end
+
+    # ── cancel ────────────────────────────────────────────────────────
+
+    test "cancel returns execute result" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3(stdout: "cancelled", success: true, exitstatus: 0) do
+        result = helper.cancel("abc-123")
+
+        assert result.success?
+        assert_equal "cancelled", result.stdout
+      end
+    end
+
+    test "cancel returns failed Result on error" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3(stderr: "error", success: false, exitstatus: 1) do
+        result = helper.cancel("abc-123")
+
+        assert_not result.success?
+      end
+    end
+
+    # ── launch ────────────────────────────────────────────────────────
+
+    test "launch returns execute result with command and prompt" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3(stdout: "launched", success: true, exitstatus: 0) do
+        result = helper.launch(command: "build", prompt: "deploy to prod")
+
+        assert result.success?
+        assert_equal "launched", result.stdout
+      end
+    end
+
+    test "launch returns execute result without optional prompt" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3(stdout: "launched", success: true, exitstatus: 0) do
+        result = helper.launch(command: "build", prompt: nil)
+
+        assert result.success?
+      end
+    end
+
+    test "launch includes --directory when provided" do
+      helper = PiManager::CliHelper.new
+
+      captured_args = stub_open3_and_capture_args do
+        helper.launch(command: "build", prompt: "test", directory: "/tmp/work")
+      end
+
+      assert_equal "bob_26", captured_args[0]
+      assert_equal "run", captured_args[1]
+      assert_equal "build", captured_args[2]
+      assert_equal "--prompt", captured_args[3]
+      assert_equal "test", captured_args[4]
+      assert_equal "--directory", captured_args[5]
+      assert_equal "/tmp/work", captured_args[6]
+    end
+
+    test "launch fails when CLI fails" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3(stderr: "error", success: false, exitstatus: 1) do
+        result = helper.launch(command: "build", prompt: "test")
+
+        assert_not result.success?
       end
     end
   end

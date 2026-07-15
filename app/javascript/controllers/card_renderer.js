@@ -52,10 +52,8 @@ export default class CardRenderer {
     template.innerHTML = `<div class="execution-card bg-slate-900 border border-slate-800 rounded-xl p-4 hover:border-slate-700 transition-all duration-150"
      data-controller="card"
      data-card-id-value=""
-     data-card-status-value="${status}"
      data-filter-target="card"
      data-project=""
-     data-status="${status}"
      data-command="">
 
   <div class="flex items-start justify-between mb-3">
@@ -66,7 +64,7 @@ export default class CardRenderer {
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="card-renderer-id font-mono text-xs text-slate-400"></span>
-          <span class="text-[10px] uppercase tracking-wider ${badgeColor} px-1.5 py-0.5 rounded-full font-semibold">${label}</span>
+          <span class="text-[10px] uppercase tracking-wider ${badgeColor} px-1.5 py-0.5 rounded-full font-semibold"></span>
         </div>
         <div class="card-renderer-project text-xs text-slate-500 mt-0.5 truncate max-w-[200px]"></div>
       </div>
@@ -148,9 +146,14 @@ export default class CardRenderer {
     card.dataset.cardIdValue = id
     card.dataset.project = (project || '').toLowerCase()
     card.dataset.command = (command || '').toLowerCase()
+    card.dataset.cardStatusValue = status
+    card.dataset.status = status
 
     // --- Set display text via textContent (safe: no HTML parsing) ---
     card.querySelector('.card-renderer-id').textContent = `#${id}`
+
+    const badgeEl = card.querySelector(`.${badgeColor}`)
+    if (badgeEl) badgeEl.textContent = label
 
     const projectEl = card.querySelector('.card-renderer-project')
     projectEl.textContent = project

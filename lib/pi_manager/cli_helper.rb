@@ -18,9 +18,9 @@ module PiManager
 
     attr_accessor :cli_path, :cache
 
-    def initialize(cli_path: "bob_26")
+    def initialize(cli_path: "bob_26", cache: Rails.cache)
       @cli_path = cli_path
-      @cache = Rails.cache
+      @cache = cache
     end
 
     def execute(command, *args)
@@ -44,28 +44,32 @@ module PiManager
     # ── Executions ────────────────────────────────────────────────
 
     def executions
-      @cache.fetch("cli/executions", expires_in: 3.seconds) do
-        result = execute("executions")
-        next [] unless result.success?
+      cached = @cache.read("cli/executions/#{cli_path}")
+      return cached unless cached.nil?
 
-        result.stdout.each_line.filter_map do |line|
-          line_stripped = line.strip
-          next if line_stripped.empty?
-          next if line_stripped.start_with?("ID", "--", "─", "Totals:", "Details:", "Attach:")
+      result = execute("executions")
+      return [] unless result.success?
 
-          parts = line_stripped.split(/\s{2,}/)
-          next if parts.length < 5
+      data = result.stdout.each_line.filter_map do |line|
+        line_stripped = line.strip
+        next if line_stripped.empty?
+        next if line_stripped.start_with?("ID", "--", "─", "Totals:", "Details:", "Attach:")
 
-          {
-            id: parts[0],
-            status: parts[1],
-            command: parts[2],
-            project: parts[3],
-            elapsed_time: parts[4],
-            active_node: parts[5]
-          }
-        end
+        parts = line_stripped.split(/\s{2,}/)
+        next if parts.length < 5
+
+        {
+          id: parts[0],
+          status: parts[1],
+          command: parts[2],
+          project: parts[3],
+          elapsed_time: parts[4],
+          active_node: parts[5]
+        }
       end
+
+      @cache.write("cli/executions/#{cli_path}", data, expires_in: 3.seconds)
+      data
     end
 
     # ── Execution Status ──────────────────────────────────────────
@@ -135,17 +139,19 @@ module PiManager
     # ── Projects ──────────────────────────────────────────────────
 
     def projects
-      @cache.fetch("cli/projects", expires_in: 10.seconds) do
-        result = execute("projects")
-        next [] unless result.success?
+      cached = @cache.read("cli/projects/#{cli_path}")
+      return cached unless cached.nil?
 
-        result.stdout.each_line.filter_map do |line|
-          line_stripped = line.strip
-          next if line_stripped.empty?
-          next if line_stripped.start_with?("ID", "--", "─") || line_stripped.match?(/^\d+ project/) || line_stripped.start_with?("Templates:")
+      result = execute("projects")
+      return [] unless result.success?
 
-          parts = line_stripped.split(/\s{2,}/)
-          next if parts.length < 3
+      data = result.stdout.each_line.filter_map do |line|
+        line_stripped = line.strip
+        next if line_stripped.empty?
+        next if line_stripped.start_with?("ID", "--", "─") || line_stripped.match?(/^\d+ project/) || line_stripped.start_with?("Templates:")
+
+        parts = line_stripped.split(/\s{2,}/)
+        next if parts.length < 3
 
           {
             id: parts[0],
@@ -155,8 +161,10 @@ module PiManager
             latest_status: nil,
             executions: nil
           }
-        end
       end
+
+      @cache.write("cli/projects/#{cli_path}", data, expires_in: 10.seconds)
+      data
     end
 
     # ── Cancel / Launch ──────────────────────────────────────────
