@@ -231,4 +231,106 @@ class ExecutionsControllerTest < ActionDispatch::IntegrationTest
     body = response.parsed_body
     assert_includes body["error"], "Reason too long"
   end
+
+  # ── cancel (success) ─────────────────────────────────────────────
+
+  test "cancel returns success JSON when cancellation succeeds" do
+    with_mocked_cli do |cli|
+      result = mock_approve_result(success: true)
+      cli.define_singleton_method(:cancel) { |id| result }
+      post cancel_execution_path("exec-1")
+    end
+    assert_response :success
+    body = response.parsed_body
+    assert_equal true, body["success"]
+  end
+
+  # ── cancel (failure) ─────────────────────────────────────────────
+
+  test "cancel returns error JSON when cancellation fails" do
+    with_mocked_cli do |cli|
+      result = mock_approve_result(success: false, stderr: "Cannot cancel: execution already completed")
+      cli.define_singleton_method(:cancel) { |id| result }
+      post cancel_execution_path("exec-1")
+    end
+    assert_response :bad_gateway
+    body = response.parsed_body
+    assert_includes body["error"], "Cannot cancel"
+  end
+
+  # ── launch (success) ─────────────────────────────────────────────
+
+  test "launch returns success JSON with execution ID" do
+    with_mocked_cli do |cli|
+      result = PiManager::CliHelper::Result.new(
+        success?: true, stdout: "exec-42", stderr: "", status: 0
+      )
+      cli.define_singleton_method(:launch) { |command:, prompt:, directory: nil| result }
+      post launch_executions_path, params: { command: "test", prompt: "run tests" }
+    end
+    assert_response :created
+    body = response.parsed_body
+    assert_equal "exec-42", body["id"]
+  end
+
+  # ── launch (failure) ─────────────────────────────────────────────
+
+  test "launch returns error JSON when launch fails" do
+    with_mocked_cli do |cli|
+      result = PiManager::CliHelper::Result.new(
+        success?: false, stdout: "", stderr: "Command not found", status: 1
+      )
+      cli.define_singleton_method(:launch) { |command:, prompt:, directory: nil| result }
+      post launch_executions_path, params: { command: "badcommand", prompt: "test" }
+    end
+    assert_response :bad_gateway
+    body = response.parsed_body
+    assert_includes body["error"], "Command not found"
+  end
+
+  # ── show (CLI error) ─────────────────────────────────────────────
+
+  test "show redirects when CLI is unreachable" do
+    with_mocked_cli do |cli|
+      cli.define_singleton_method(:execution_status) { |id| raise Errno::ENOENT, "No such file or directory" }
+      get execution_path("exec-1")
+    end
+    assert_redirected_to executions_path
+  end
+
+  # ── status (CLI error) ───────────────────────────────────────────
+
+  test "status returns 503 JSON when CLI is unreachable" do
+    with_mocked_cli do |cli|
+      cli.define_singleton_method(:execution_status) { |id| raise Errno::ENOENT, "No such file or directory" }
+      get status_execution_path("exec-1")
+    end
+    assert_response :service_unavailable
+    body = response.parsed_body
+    assert_includes body["error"], "unreachable"
+  end
+
+  # ── logs (CLI error) ─────────────────────────────────────────────
+
+  test "logs redirects when CLI is unreachable" do
+    with_mocked_cli do |cli|
+      cli.define_singleton_method(:logs) { |id| raise Errno::ENOENT, "No such file or directory" }
+      get logs_execution_path("exec-1")
+    end
+    assert_redirected_to executions_path
+  end
+
+  # ── Turbo Stream ────────────────────────────────────────────────
+
+  test "index handles Turbo Frame header without error" do
+    with_mocked_cli do |cli|
+      data = mock_executions_data
+      cli.define_singleton_method(:executions) { data }
+      cli.define_singleton_method(:projects) { [] }
+      get executions_path, headers: { "HTTP_TURBO_FRAME" => "execution_list" }
+    end
+    assert_response :success
+    assert_includes response.body, "exec-1"
+    assert_includes response.body, "Completed"
+  end
 end

@@ -22,14 +22,4 @@ module ErrorHandling
       render json: { error: e.message }, status: :unprocessable_entity
     end
   end
-
-  private
-
-  def render_json_error(status, message)
-    render json: { error: message }, status: status
-  end
-
-  def render_json_success(data = {})
-    render json: { success: true }.merge(data), status: :ok
-  end
 end

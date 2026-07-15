@@ -517,10 +517,10 @@ class DetailPagesTest < ApplicationSystemTestCase
 
   test "stats bar shows correct gates count" do
     with_mocked_cli do |cli|
-      # ExecutionStatsService checks for status "gates" (not "awaiting_input"),
-      # so we need an execution with status "gates" to get a positive count.
+      # ExecutionStatsService checks for status "awaiting_input",
+      # so we need an execution with status "awaiting_input" to get a positive count.
       executions = self.class.default_executions + [
-        { id: "exec-gate1", status: "gates", command: "debug", project: "gate-test", elapsed_time: "5s", active_node: nil, graph_name: nil }
+        { id: "exec-gate1", status: "awaiting_input", command: "debug", project: "gate-test", elapsed_time: "5s", active_node: nil, graph_name: nil }
       ]
       cli.define_singleton_method(:executions) { executions }
       cli.define_singleton_method(:projects) { [] }

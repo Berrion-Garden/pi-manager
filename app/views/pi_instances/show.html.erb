@@ -54,10 +54,9 @@
         <!-- Active Executions -->
         <div>
           <h2 class="text-sm font-semibold text-slate-100 mb-3">Active Executions</h2>
-          <% active_execs = @executions.select { |e| %w[running pending awaiting_input].include?(e[:status]) } %>
-          <% if active_execs.any? %>
+          <% if @active_executions.any? %>
             <div class="space-y-2">
-              <% active_execs.each do |execution| %>
+              <% @active_executions.each do |execution| %>
                 <div class="flex items-center gap-3 bg-slate-900 border border-slate-800 rounded-lg p-3 hover:border-slate-700 transition-all" data-controller="card" data-card-id-value="<%= execution[:id] %>" data-card-status-value="<%= execution[:status] %>">
                   <span class="inline-block w-2 h-2 rounded-full <%= status_dot_class(execution[:status]) %> flex-shrink-0"></span>
                   <span class="font-mono text-xs text-slate-400">#<%= execution[:id] %></span>

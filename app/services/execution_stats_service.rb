@@ -1,5 +1,5 @@
 class ExecutionStatsService
-  GATE_STATUSES = %w[gates].freeze
+  GATE_STATUSES = %w[awaiting_input].freeze
   ERROR_STATUSES = %w[failed error rejected].freeze
   RUNNING_STATUSES = %w[running].freeze
 

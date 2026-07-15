@@ -6,7 +6,7 @@ class ExecutionStatsServiceTest < ActiveSupport::TestCase
       { "status" => "completed" },
       { "status" => "running" },
       { "status" => "failed" },
-      { "status" => "gates" },
+      { "status" => "awaiting_input" },
       { "status" => "pending" }
     ]
 
@@ -22,7 +22,7 @@ class ExecutionStatsServiceTest < ActiveSupport::TestCase
       { status: "completed" },
       { status: "running" },
       { status: "failed" },
-      { status: "gates" },
+      { status: "awaiting_input" },
       { status: "rejected" },
       { status: "error" }
     ]

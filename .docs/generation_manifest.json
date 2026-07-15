@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-07-15T10:01:39-07:00",
+  "generated_at": "2026-07-15T11:14:07-07:00",
   "files": {
     "app/controllers/application_controller.rb": 1784085229,
     "app/controllers/concerns/error_handling.rb": 1784089239,
     "app/controllers/executions_controller.rb": 1784117163,
-    "app/controllers/pi_instances_controller.rb": 1784117167,
+    "app/controllers/pi_instances_controller.rb": 1784137755,
     "app/helpers/application_helper.rb": 1784082693,
     "app/helpers/executions_helper.rb": 1784096375,
     "app/jobs/application_job.rb": 1784060844,
@@ -30,12 +30,12 @@
     "test/application_system_test_case.rb": 1784098509,
     "test/controllers/concerns/error_handling_test.rb": 1784089656,
     "test/controllers/executions_controller_test.rb": 1784096390,
-    "test/controllers/pi_instances_controller_test.rb": 1784094826,
+    "test/controllers/pi_instances_controller_test.rb": 1784137806,
     "test/helpers/executions_helper_test.rb": 1784096350,
     "test/lib/pi_manager/cli_helper_test.rb": 1784099269,
     "test/services/execution_stats_service_test.rb": 1784082719,
-    "test/system/detail_pages_test.rb": 1784099269,
-    "test/system/executions_flow_test.rb": 1784098555,
+    "test/system/detail_pages_test.rb": 1784138290,
+    "test/system/executions_flow_test.rb": 1784135085,
     "test/test_helper.rb": 1784060845
   }
 }

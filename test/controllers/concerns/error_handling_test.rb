@@ -20,18 +20,6 @@ class ErrorHandlingTestController < ActionController::Base
   def standard_error_action
     raise RuntimeError, "Something went wrong"
   end
-
-  def render_json_error_action
-    render_json_error(:not_found, "Resource not found")
-  end
-
-  def render_json_success_action
-    render_json_success(data: "hello")
-  end
-
-  def render_json_success_empty_action
-    render_json_success
-  end
 end
 
 class ErrorHandlingTest < ActionDispatch::IntegrationTest
@@ -43,9 +31,6 @@ class ErrorHandlingTest < ActionDispatch::IntegrationTest
       get "cli_error"      => "error_handling_test#cli_error_action"
       get "cli_error_no_stderr" => "error_handling_test#cli_error_no_stderr_action"
       get "standard_error" => "error_handling_test#standard_error_action"
-      get "render_json_error" => "error_handling_test#render_json_error_action"
-      get "render_json_success" => "error_handling_test#render_json_success_action"
-      get "render_json_success_empty" => "error_handling_test#render_json_success_empty_action"
     end
   end
 
@@ -102,31 +87,5 @@ class ErrorHandlingTest < ActionDispatch::IntegrationTest
     assert_equal "An unexpected error occurred", body["error"]
   ensure
     Rails.env = old_env
-  end
-
-  # ── render_json_error ─────────────────────────────────────────────
-
-  test "render_json_error renders JSON with error and status" do
-    get "/render_json_error"
-    assert_response :not_found
-    body = response.parsed_body
-    assert_equal "Resource not found", body["error"]
-  end
-
-  # ── render_json_success ──────────────────────────────────────────
-
-  test "render_json_success renders JSON with success and data" do
-    get "/render_json_success"
-    assert_response :ok
-    body = response.parsed_body
-    assert_equal true, body["success"]
-    assert_equal "hello", body["data"]
-  end
-
-  test "render_json_success with no data still renders success" do
-    get "/render_json_success_empty"
-    assert_response :ok
-    body = response.parsed_body
-    assert_equal true, body["success"]
   end
 end

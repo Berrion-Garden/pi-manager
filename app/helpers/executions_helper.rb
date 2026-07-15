@@ -65,8 +65,4 @@ module ExecutionsHelper
   def can_cancel?(status)
     %w[running pending].include?(status.to_s)
   end
-
-  def stats_from_executions(executions)
-    ExecutionStatsService.call(executions)
-  end
 end

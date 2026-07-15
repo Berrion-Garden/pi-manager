@@ -5,17 +5,24 @@ class ExecutionsController < ApplicationController
 
   def index
     @executions = @cli_helper.executions
-    @stats = stats_from_executions(@executions)
-    @instances = @cli_helper.projects rescue []
+    @stats = ExecutionStatsService.call(@executions)
+    @instances = @cli_helper.projects
   rescue Errno::ENOENT => e
+    Rails.logger.error("CLI unreachable in executions#index: #{e.message}")
     @cli_error = "Pi server (bob_26) is not reachable. Start the server or check your PATH."
     @executions = []
-    @stats = { total: 0, running: 0, gates: 0, errors: 0 }
+    @stats = ExecutionStatsService.call([])
+    @instances = []
+  rescue StandardError => e
+    Rails.logger.error("Failed to load executions index: #{e.message}")
     @instances = []
   end
 
   def show
     @execution = @cli_helper.execution_status(params[:id])
+  rescue StandardError => e
+    Rails.logger.error("Failed to fetch execution status: #{e.message}")
+    redirect_to executions_path, alert: "Could not load execution details."
   end
 
   def list
@@ -24,10 +31,16 @@ class ExecutionsController < ApplicationController
 
   def status
     render json: @cli_helper.execution_status(params[:id])
+  rescue StandardError => e
+    Rails.logger.error("Failed to fetch execution status: #{e.message}")
+    render json: { error: "CLI unreachable" }, status: :service_unavailable
   end
 
   def logs
     @logs = @cli_helper.logs(params[:id])
+  rescue StandardError => e
+    Rails.logger.error("Failed to fetch logs for #{params[:id]}: #{e.message}")
+    redirect_to executions_path, alert: "Could not load logs. Server may be unreachable."
   end
 
   def approve
@@ -74,9 +87,5 @@ class ExecutionsController < ApplicationController
 
   def set_cli_helper
     @cli_helper = PiManager::CliHelper.new
-  end
-
-  def stats_from_executions(executions)
-    ExecutionStatsService.call(executions)
   end
 end
