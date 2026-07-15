@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pi Manager — Execution Detail</title>
+  <style>
+    :root {
+      --color-primary: #3b82f6;
+      --color-primary-hover: #2563eb;
+      --color-success: #10b981;
+      --color-error: #ef4444;
+      --color-warning: #f59e0b;
+      --color-violet: #8b5cf6;
+      --color-cyan: #06b6d4;
+      --color-pink: #ec4899;
+      --color-surface: #0f172a;
+      --color-surface-secondary: #1e293b;
+      --color-surface-tertiary: #020617;
+      --color-border: #334155;
+      --color-border-light: #1e293b;
+      --color-text-primary: #f1f5f9;
+      --color-text-secondary: #94a3b8;
+      --color-text-tertiary: #64748b;
+      --color-text-muted: #475569;
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, monospace;
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+      --space-16: 64px;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-full: 9999px;
+
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,0.5);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-surface-tertiary);
+      color: var(--color-text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ── Header ── */
+    .header {
+      border-bottom: 1px solid var(--color-border-light);
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header__inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-3) var(--space-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+    }
+    .brand { display: flex; align-items: center; gap: var(--space-2); }
+    .brand__icon {
+      width: 28px; height: 28px; border-radius: var(--radius-sm);
+      background: var(--color-primary);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand__icon svg { width: 16px; height: 16px; color: white; }
+    .brand__text { font-weight: 700; font-size: 0.875rem; letter-spacing: -0.02em; }
+    .nav { display: flex; align-items: center; gap: var(--space-1); }
+    .nav__link {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem; font-weight: 500;
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      transition: color 0.15s, background 0.15s;
+      cursor: pointer;
+    }
+    .nav__link:hover { color: var(--color-text-primary); background: rgba(51, 65, 85, 0.5); }
+    .nav__link--active { color: var(--color-text-primary); background: rgba(59, 130, 246, 0.15); }
+    .nav__link svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem; font-weight: 500;
+      border: none; cursor: pointer;
+      transition: filter 0.15s, background 0.15s;
+      min-height: 36px; text-decoration: none; white-space: nowrap;
+    }
+    .btn:hover { filter: brightness(1.15); }
+    .btn:active { filter: brightness(0.95); }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn--sm { min-height: 32px; padding: 0 var(--space-3); font-size: 0.75rem; }
+    .btn--primary { background: var(--color-primary); color: white; }
+    .btn--primary:hover { background: var(--color-primary-hover); }
+    .btn--success { background: #059669; color: white; }
+    .btn--danger { background: var(--color-error); color: white; }
+    .btn--ghost { background: transparent; color: var(--color-text-secondary); border: 1px solid var(--color-border); }
+    .btn--ghost:hover { color: var(--color-text-primary); border-color: var(--color-text-tertiary); }
+    .btn--full { width: 100%; }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 2px 10px; border-radius: var(--radius-full);
+      font-size: 0.6875rem; font-weight: 600;
+      letter-spacing: 0.025em; text-transform: uppercase;
+    }
+    .badge--running { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .badge--completed { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .badge--failed { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    .badge--awaiting { background: rgba(139, 92, 246, 0.15); color: #a78bfa; }
+    .badge--pending { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .badge--cancelled { background: rgba(100, 116, 139, 0.15); color: #94a3b8; }
+
+    .command-pill {
+      padding: 2px 8px; border-radius: 4px;
+      font-size: 0.6875rem; font-weight: 600;
+      font-family: var(--font-mono); text-transform: uppercase;
+    }
+    .command-pill--chat { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+    .command-pill--research { background: rgba(139, 92, 246, 0.15); color: #a78bfa; }
+    .command-pill--debug { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .command-pill--plan { background: rgba(6, 182, 212, 0.15); color: #22d3ee; }
+    .command-pill--build { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .command-pill--design { background: rgba(236, 72, 153, 0.15); color: #f472b6; }
+
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .status-dot--running { background: var(--color-success); }
+    .status-dot--running::after {
+      content: ''; position: absolute; inset: -3px;
+      border-radius: 50%; border: 2px solid rgba(16, 185, 129, 0.4);
+      animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse-ring { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(2); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .status-dot--running::after { animation: none !important; } }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .card__header {
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--color-border-light);
+      background: rgba(2, 6, 23, 0.5);
+    }
+    .card__body { padding: var(--space-5); }
+
+    /* ── Layout ── */
+    .main { max-width: 1280px; margin: 0 auto; padding: var(--space-6); }
+    .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: var(--space-6); gap: var(--space-4); flex-wrap: wrap; }
+    .page-title { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: var(--space-3); }
+
+    /* ── Breadcrumb ── */
+    .breadcrumb { display: flex; align-items: center; gap: var(--space-2); font-size: 0.75rem; color: var(--color-text-muted); margin-bottom: var(--space-4); }
+    .breadcrumb a { color: var(--color-text-secondary); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--color-text-primary); }
+    .breadcrumb__sep { width: 16px; height: 16px; }
+
+    /* ── Details Grid ── */
+    .details-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-3); }
+    .detail-row { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border-light); }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-label { font-size: 0.6875rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; }
+    .detail-value { font-size: 0.8125rem; color: var(--color-text-primary); word-break: break-word; }
+    .detail-value.mono { font-family: var(--font-mono); font-size: 0.75rem; }
+
+    /* ── Log Viewer ── */
+    .log-viewer {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.7;
+      background: var(--color-surface-tertiary);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      overflow-y: auto;
+      max-height: 520px;
+      counter-reset: log-line;
+    }
+    .log-line { display: block; white-space: pre; padding: 1px 0; }
+    .log-line::before { counter-increment: log-line; content: counter(log-line) "  "; color: var(--color-text-muted); user-select: none; }
+    .log-time { color: var(--color-text-muted); }
+    .log-info { color: var(--color-primary); font-weight: 600; }
+    .log-warn { color: #fbbf24; font-weight: 600; }
+    .log-error { color: #f87171; font-weight: 600; }
+    .log-success { color: #34d399; font-weight: 600; }
+    .log-meta { color: var(--color-text-tertiary); }
+    .log-filename { color: #c4b5fd; }
+    .log-paused { color: var(--color-violet); }
+
+    /* ── Scrollbar ── */
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: var(--color-surface); }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
+
+    /* ── Section ── */
+    .section-label {
+      font-size: 0.6875rem; font-weight: 600;
+      color: var(--color-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--space-4);
+      margin-top: var(--space-8);
+    }
+    .section-label:first-of-type { margin-top: 0; }
+    .section-divider { border-top: 1px solid var(--color-border-light); margin: var(--space-12) 0; }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+    }
+    .modal-overlay--visible { display: flex; }
+    .modal {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 640px;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal--wide { max-width: 800px; }
+    .modal__header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-5); border-bottom: 1px solid var(--color-border-light);
+    }
+    .modal__title { font-size: 1rem; font-weight: 600; }
+    .modal__subtitle { font-size: 0.75rem; color: var(--color-text-tertiary); margin-top: 2px; }
+    .modal__body { padding: var(--space-5); overflow-y: auto; flex: 1; }
+    .modal__footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-5); border-top: 1px solid var(--color-border-light);
+      background: rgba(2, 6, 23, 0.4);
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+
+    /* ── Gate Items ── */
+    .gate-item {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      transition: border-color 0.15s;
+    }
+    .gate-item:hover { border-color: var(--color-text-tertiary); }
+    .gate-item + .gate-item { margin-top: var(--space-3); }
+
+    /* ── Form ── */
+    .form-group { margin-bottom: var(--space-4); }
+    .form-label { display: block; font-size: 0.8125rem; font-weight: 500; color: var(--color-text-secondary); margin-bottom: var(--space-2); }
+    .form-textarea {
+      width: 100%; background: var(--color-surface-secondary);
+      border: 1px solid var(--color-border); border-radius: var(--radius-md);
+      padding: var(--space-2) var(--space-3);
+      font-size: 0.8125rem; color: var(--color-text-primary);
+      font-family: var(--font-sans);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      resize: vertical; min-height: 80px;
+    }
+    .form-textarea:focus {
+      outline: none; border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .details-grid { grid-template-columns: 1fr 1fr; }
+      .header__inner { padding: var(--space-2) var(--space-4); }
+      .main { padding: var(--space-4); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ Header ═══ -->
+  <header class="header">
+    <div class="header__inner">
+      <div class="brand">
+        <div class="brand__icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <span class="brand__text">Pi Manager</span>
+      </div>
+      <nav class="nav">
+        <a href="01-dashboard.html" class="nav__link">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          Dashboard
+        </a>
+        <a href="02-pi-instances.html" class="nav__link">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
+          Pi Instances
+        </a>
+      </nav>
+      <div style="display: flex; align-items: center; gap: var(--space-2);">
+        <button class="btn btn--sm btn--ghost" onclick="document.getElementById('gateModal').classList.add('modal-overlay--visible')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          2 Gates
+        </button>
+        <button class="btn btn--sm btn--primary" onclick="alert('Launch new task (mocked)')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          New Task
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="01-dashboard.html" onclick="event.preventDefault(); location.href='01-dashboard.html'">Dashboard</a>
+      <svg class="breadcrumb__sep" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      <span class="mono" style="color: var(--color-text-secondary);">#pi-7j2m</span>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <div class="page-title">
+          Refactor auth middleware pipeline
+          <span class="badge badge--running"><span class="status-dot status-dot--running" style="position:relative;"></span>Running</span>
+        </div>
+        <p class="page-desc">pi-backend · build · 3 min 47 sec</p>
+      </div>
+      <button class="btn btn--sm btn--ghost" style="color: var(--color-error); border-color: var(--color-error);" onclick="if(confirm('Cancel execution #pi-7j2m? (mocked)'))alert('Execution cancelled')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
+        Cancel
+      </button>
+    </div>
+
+    <!-- ═══ Execution Details ═══ -->
+    <div class="section-label">Execution Details</div>
+    <div class="card">
+      <div class="card__header">
+        <h3 class="section-label" style="margin-bottom: 0;">Metadata</h3>
+      </div>
+      <div class="card__body">
+        <div class="details-grid">
+          <div class="detail-row">
+            <span class="detail-label">Execution ID</span>
+            <span class="detail-value mono">pi-7j2m</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Status</span>
+            <span class="detail-value"><span class="badge badge--running"><span class="status-dot status-dot--running" style="position:relative;"></span>Running</span></span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Command</span>
+            <span class="detail-value"><span class="command-pill command-pill--build">build</span></span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Graph</span>
+            <span class="detail-value mono">auth-middleware-refactor</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Pi Instance</span>
+            <span class="detail-value"><a href="03-instance-detail.html?id=backend" style="color: var(--color-primary); text-decoration: none;" onclick="event.preventDefault(); location.href='03-instance-detail.html?id=backend'">pi-backend</a></span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Working Directory</span>
+            <span class="detail-value mono" title="/Users/kyle/pi-api">/Users/kyle/pi-api</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Elapsed Time</span>
+            <span class="detail-value mono">00:03:47</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Active Node</span>
+            <span class="detail-value mono" style="color: var(--color-success);">● implement_rate_limiter</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Created</span>
+            <span class="detail-value mono">Jul 14, 2026 at 10:23 AM</span>
+          </div>
+          <div class="detail-row" style="grid-column: 1 / -1;">
+            <span class="detail-label">Prompt</span>
+            <span class="detail-value" style="line-height: 1.6;">Refactor the existing auth middleware to use a modular pipeline pattern. Each middleware step should be a separate class that can be composed. Handle token validation, session management, and rate limiting as independent steps.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Execution Logs ═══ -->
+    <div class="section-label">Execution Logs</div>
+    <div class="card">
+      <div class="card__header" style="display: flex; align-items: center; justify-content: space-between;">
+        <h3 class="section-label" style="margin-bottom: 0;">Live output</h3>
+        <div style="display: flex; gap: var(--space-2);">
+          <button class="btn btn--sm btn--ghost" onclick="alert('Log filter toggled (mocked)')">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13l-5.707 5.707A1 1 0 016 18V4H3z"/></svg>
+            Filter
+          </button>
+          <button class="btn btn--sm btn--ghost" onclick="document.getElementById('logOutput').innerHTML=''">Clear</button>
+          <button class="btn btn--sm btn--ghost" onclick="alert('Exported 34 lines to clipboard (mocked)')">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Export
+          </button>
+        </div>
+      </div>
+      <div id="logOutput" class="log-viewer scrollbar-thin">
+<span class="log-line"><span class="log-time">[10:23:01]</span> <span class="log-meta">INFO</span>  <span class="text-slate-300">Pi agent started — graph: auth-middleware-refactor</span></span>
+<span class="log-line"><span class="log-time">[10:23:01]</span> <span class="log-meta">INFO</span>  <span> Pi instance: pi-backend — working dir: /Users/kyle/pi-api</span></span>
+<span class="log-line"><span class="log-time">[10:23:02]</span> <span class="log-info">NODE</span>  <span>→ Starting node: <span class="log-filename">read_requirements</span></span></span>
+<span class="log-line"><span class="log-time">[10:23:03]</span> <span class="log-info">NODE</span>  <span>  Reading project structure and existing middleware code…</span></span>
+<span class="log-line"><span class="log-time">[10:23:05]</span> <span class="log-success">OK</span>   <span> Discovered 3 middleware files in /app/middleware/</span></span>
+<span class="log-line"><span class="log-time">[10:23:05]</span> <span class="log-info">NODE</span>  <span>→ Starting node: <span class="log-filename">design_pipeline</span></span></span>
+<span class="log-line"><span class="log-time">[10:23:08]</span> <span class="log-info">NODE</span>  <span>  Designing modular pipeline architecture…</span></span>
+<span class="log-line"><span class="log-time">[10:23:12]</span> <span class="log-info">NODE</span>  <span>  Pipeline plan: [TokenValidator] → [SessionManager] → [RateLimiter]</span></span>
+<span class="log-line"><span class="log-time">[10:23:12]</span> <span class="log-success">OK</span>   <span> Pipeline design complete — 3 stages defined</span></span>
+<span class="log-line"><span class="log-time">[10:23:12]</span> <span class="log-info">NODE</span>  <span>→ Starting node: <span class="log-filename">implement_token_validator</span></span></span>
+<span class="log-line"><span class="log-time">[10:23:15]</span> <span class="log-info">WRITE</span> <span> Created: <span class="log-filename">app/middleware/token_validator.rb</span></span></span>
+<span class="log-line"><span class="log-time">[10:23:16]</span> <span class="log-info">WRITE</span> <span> Created: <span class="log-filename">app/middleware/concerns/jwt_handler.rb</span></span></span>
+<span class="log-line"><span class="log-time">[10:23:18]</span> <span class="log-warn">GATE</span>  <span>⚠ TokenValidator wrote 2 files — awaiting approval</span></span>
+<span class="log-line"><span class="log-time">[10:23:18]</span> <span class="log-warn">GATE</span>  <span class="log-paused">🔒 Gate triggered — execution paused waiting for human review</span></span>
+<span class="log-line"><span class="log-time">[10:23:18]</span> <span class="log-meta">INFO</span>  <span>Paused for user approval at node: implement_token_validator</span></span>
+
+<span class="log-line"><span class="log-time">[10:26:45]</span> <span class="log-meta">INFO</span>  <span>✓ Approved by kyle@local — resuming execution…</span></span>
+<span class="log-line"><span class="log-time">[10:26:46]</span> <span class="log-info">NODE</span>  <span>→ Resuming node: <span class="log-filename">implement_session_manager</span></span></span>
+<span class="log-line"><span class="log-time">[10:26:50]</span> <span class="log-info">WRITE</span> <span> Created: <span class="log-filename">app/middleware/session_manager.rb</span></span></span>
+<span class="log-line"><span class="log-time">[10:26:51]</span> <span class="log-info">WRITE</span> <span> Created: <span class="log-filename">app/middleware/concerns/cookie_handler.rb</span></span></span>
+<span class="log-line"><span class="log-time">[10:26:53]</span> <span class="log-info">WRITE</span> <span> Modified: <span class="log-filename">config/initializers/middleware.rb</span></span></span>
+<span class="log-line"><span class="log-time">[10:26:55]</span> <span class="log-success">OK</span>   <span> SessionManager stage complete</span></span>
+<span class="log-line"><span class="log-time">[10:26:55]</span> <span class="log-info">NODE</span>  <span>→ Starting node: <span class="log-filename">implement_rate_limiter</span></span></span>
+<span class="log-line"><span class="log-time">[10:26:58]</span> <span class="log-info">WRITE</span> <span> Created: <span class="log-filename">app/middleware/rate_limiter.rb</span></span></span>
+<span class="log-line"><span class="log-time">[10:26:59]</span> <span class="log-info">WRITE</span> <span> Created: <span class="log-filename">app/services/rate_limit_checker.rb</span></span></span>
+<span class="log-line"><span class="log-time">[10:27:00]</span> <span class="log-info">WRITE</span> <span> Created: <span class="log-filename">config/redis/limits.yml</span></span></span>
+<span class="log-line"><span class="log-time">[10:27:02]</span> <span class="log-warn">GATE</span>  <span>⚠ RateLimiter wrote 4 files — awaiting approval</span></span>
+<span class="log-line"><span class="log-time">[10:27:02]</span> <span class="log-warn">GATE</span>  <span class="log-paused">🔒 Gate triggered — execution paused waiting for human review</span></span>
+<span class="log-line"><span class="log-time">[10:27:02]</span> <span class="log-meta">INFO</span>  <span>Paused for user approval at node: implement_rate_limiter</span></span>
+
+<span class="log-line"><span class="log-time">[10:30:47]</span> <span class="log-info">NODE</span>  <span>→ Resuming after gate approval — starting node: <span class="log-filename">run_tests</span></span></span>
+<span class="log-line"><span class="log-time">[10:30:48]</span> <span class="log-info">TEST</span>  <span> Running 47 test cases for auth middleware…</span></span>
+<span class="log-line"><span class="log-time">[10:31:12]</span> <span class="log-success">PASS</span>  <span> 47 tests passed, 0 failed, 0 skipped</span></span>
+<span class="log-line"><span class="log-time">[10:31:12]</span> <span class="log-success">OK</span>   <span> All tests passing — pipeline implementation complete</span></span>
+<span class="log-line"><span class="log-time">[10:31:13]</span> <span class="log-info">NODE</span>  <span>→ Starting node: <span class="log-filename">generate_summary</span></span></span>
+<span class="log-line"><span class="log-time">[10:31:15]</span> <span class="log-success">DONE</span>  <span> ✓ Execution complete — 6 files created/modified, 47 tests passed</span></span>
+      </div>
+    </div>
+
+    <!-- ═══ Alternate: Completed Execution ═══ -->
+    <div class="section-divider"></div>
+    <div class="section-label">Alternate State — Completed Execution</div>
+    <div class="card">
+      <div class="card__header" style="display: flex; align-items: center; justify-content: space-between;">
+        <div class="flex items-center gap-3">
+          <h3 class="section-label" style="margin-bottom: 0;">pi-5n9p — Design onboarding user flow</h3>
+          <span class="badge badge--completed">Completed</span>
+        </div>
+        <button class="btn btn--sm btn--ghost" onclick="alert('Re-running #pi-5n9p… (mocked)')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Re-run
+        </button>
+      </div>
+      <div class="card__body">
+        <div class="details-grid" style="margin-bottom: var(--space-4);">
+          <div class="detail-row">
+            <span class="detail-label">Command</span>
+            <span class="detail-value"><span class="command-pill command-pill--design">design</span></span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Graph</span>
+            <span class="detail-value mono">onboarding-flow</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Duration</span>
+            <span class="detail-value mono">00:22:15</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Files</span>
+            <span class="detail-value mono">8 created, 3 modified</span>
+          </div>
+        </div>
+        <div style="background: var(--color-surface-tertiary); border: 1px solid var(--color-border-light); border-radius: var(--radius-md); padding: var(--space-3); font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.7;">
+          <span style="color: var(--color-text-muted);">[09:58:30]</span> <span style="color: #34d399; font-weight: 600;">DONE</span>  <span class="text-slate-300"> ✓ Execution complete — 11 files created/modified</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Alternate: Failed Execution ═══ -->
+    <div class="section-divider"></div>
+    <div class="section-label">Alternate State — Failed Execution</div>
+    <div class="card" style="border-color: rgba(239, 68, 68, 0.3);">
+      <div class="card__header" style="display: flex; align-items: center; justify-content: space-between; background: rgba(239, 68, 68, 0.05);">
+        <div class="flex items-center gap-3">
+          <h3 class="section-label" style="margin-bottom: 0; color: #f87171;">pi-1k7r — Debug CI pipeline timeout</h3>
+          <span class="badge badge--failed">Failed</span>
+        </div>
+        <button class="btn btn--sm btn--ghost" onclick="alert('Re-running #pi-1k7r… (mocked)')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Re-run
+        </button>
+      </div>
+      <div class="card__body">
+        <div class="details-grid" style="margin-bottom: var(--space-4);">
+          <div class="detail-row">
+            <span class="detail-label">Command</span>
+            <span class="detail-value"><span class="command-pill command-pill--debug">debug</span></span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Graph</span>
+            <span class="detail-value mono">ci-pipeline-audit</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Duration</span>
+            <span class="detail-value mono">00:01:03</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Error</span>
+            <span class="detail-value" style="color: #f87171;">Timeout after 60s on test suite</span>
+          </div>
+        </div>
+        <div style="background: var(--color-surface-tertiary); border: 1px solid var(--color-border-light); border-radius: var(--radius-md); padding: var(--space-3); font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.7;">
+          <span><span style="color: var(--color-text-muted);">[08:15:22]</span> <span style="color: var(--color-primary); font-weight: 600;">NODE</span>  <span> → Starting node: <span style="color: #c4b5fd;">analyze_ci_config</span></span></span>
+          <span><span style="color: var(--color-text-muted);">[08:15:25]</span> <span style="color: #f87171; font-weight: 600;">FAIL</span>  <span> test suite timed out after 60 seconds (exit code 124)</span></span>
+          <span><span style="color: var(--color-text-muted);">[08:15:25]</span> <span style="color: #f87171; font-weight: 600;">ERROR</span> <span style="color: #f87171;"> RuntimeError: Node test_runner exited with error — test suite did not complete</span></span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ═══ Gate Manager Modal ═══ -->
+  <div id="gateModal" class="modal-overlay" onclick="if(event.target===this)this.classList.remove('modal-overlay--visible')">
+    <div class="modal modal--wide">
+      <div class="modal__header">
+        <div style="display: flex; align-items: center; gap: var(--space-3);">
+          <div style="width: 32px; height: 32px; border-radius: var(--radius-sm); background: rgba(139, 92, 246, 0.2); display: flex; align-items: center; justify-content: center;">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          </div>
+          <div>
+            <h2 class="modal__title">Gate Manager</h2>
+            <p class="modal__subtitle">2 executions awaiting your decision</p>
+          </div>
+        </div>
+        <button class="btn btn--sm btn--ghost" onclick="document.getElementById('gateModal').classList.remove('modal-overlay--visible')" style="min-width: 32px; padding: 0;">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal__body" style="display: flex; flex-direction: column; gap: var(--space-3);">
+
+        <!-- Gate 1 -->
+        <div class="gate-item">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2);">
+            <div style="display: flex; align-items: center; gap: var(--space-2);">
+              <span class="mono" style="font-size: 0.6875rem; color: var(--color-text-muted);">#pi-8x4k</span>
+              <span class="badge badge--awaiting">Awaiting</span>
+            </div>
+            <span class="mono" style="font-size: 0.6875rem; color: var(--color-text-muted);">14m ago</span>
+          </div>
+          <h4 style="font-size: 0.875rem; font-weight: 600; margin-bottom: var(--space-2);">Implement OAuth2 login flow</h4>
+          <p style="font-size: 0.75rem; color: var(--color-text-secondary); line-height: 1.6;">Pi agent needs approval to write changes to <code style="background: var(--color-surface-tertiary); padding: 1px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.6875rem; color: #c4b5fd;">/src/auth/oauth2.ts</code> and <code style="background: var(--color-surface-tertiary); padding: 1px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.6875rem; color: #c4b5fd;">/src/middleware/session.ts</code> in pi-frontend.</p>
+          <div style="margin-top: var(--space-3);">
+            <textarea class="form-textarea" rows="2" placeholder="Add feedback (optional)…"></textarea>
+          </div>
+          <div style="display: flex; gap: var(--space-2); margin-top: var(--space-2);">
+            <button class="btn btn--sm btn--success btn--full" onclick="alert('Approved with feedback (mocked)')">Approve &amp; Continue</button>
+            <button class="btn btn--sm btn--danger btn--full" onclick="alert('Rejected (mocked)')">Reject Task</button>
+          </div>
+        </div>
+
+        <!-- Gate 2 -->
+        <div class="gate-item">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2);">
+            <div style="display: flex; align-items: center; gap: var(--space-2);">
+              <span class="mono" style="font-size: 0.6875rem; color: var(--color-text-muted);">#pi-6m1a</span>
+              <span class="badge badge--awaiting">Awaiting</span>
+            </div>
+            <span class="mono" style="font-size: 0.6875rem; color: var(--color-text-muted);">38m ago</span>
+          </div>
+          <h4 style="font-size: 0.875rem; font-weight: 600; margin-bottom: var(--space-2);">Update training data pipeline</h4>
+          <p style="font-size: 0.75rem; color: var(--color-text-secondary); line-height: 1.6;">Pi agent needs approval to modify <code style="background: var(--color-surface-tertiary); padding: 1px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.6875rem; color: #c4b5fd;">/src/pipeline/data_loader.py</code> in pi-ml service.</p>
+          <div style="margin-top: var(--space-3);">
+            <textarea class="form-textarea" rows="2" placeholder="Add feedback (optional)…"></textarea>
+          </div>
+          <div style="display: flex; gap: var(--space-2); margin-top: var(--space-2);">
+            <button class="btn btn--sm btn--success btn--full" onclick="alert('Approved (mocked)')">Approve &amp; Continue</button>
+            <button class="btn btn--sm btn--danger btn--full" onclick="alert('Rejected (mocked)')">Reject Task</button>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal__footer">
+        <span style="font-size: 0.6875rem; color: var(--color-text-muted);">Auto-closes when all gates are resolved</span>
+        <button class="btn btn--sm btn--ghost" onclick="document.getElementById('gateModal').classList.remove('modal-overlay--visible')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.nav__link').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.querySelectorAll('.nav__link').forEach(l => l.classList.remove('nav__link--active'));
+        this.classList.add('nav__link--active');
+      });
+    });
+  </script>
+</body>
+</html>

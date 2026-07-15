@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pi Manager — Dashboard</title>
+  <style>
+    :root {
+      --color-primary: #3b82f6;
+      --color-primary-hover: #2563eb;
+      --color-success: #10b981;
+      --color-error: #ef4444;
+      --color-warning: #f59e0b;
+      --color-violet: #8b5cf6;
+      --color-cyan: #06b6d4;
+      --color-pink: #ec4899;
+      --color-surface: #0f172a;
+      --color-surface-secondary: #1e293b;
+      --color-surface-tertiary: #020617;
+      --color-border: #334155;
+      --color-border-light: #1e293b;
+      --color-text-primary: #f1f5f9;
+      --color-text-secondary: #94a3b8;
+      --color-text-tertiary: #64748b;
+      --color-text-muted: #475569;
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, monospace;
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+      --space-16: 64px;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-full: 9999px;
+
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,0.5);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-surface-tertiary);
+      color: var(--color-text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ── Header ── */
+    .header {
+      border-bottom: 1px solid var(--color-border-light);
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header__inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-3) var(--space-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+    }
+    .brand { display: flex; align-items: center; gap: var(--space-2); }
+    .brand__icon {
+      width: 28px; height: 28px;
+      border-radius: var(--radius-sm);
+      background: var(--color-primary);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand__icon svg { width: 16px; height: 16px; color: white; }
+    .brand__text { font-weight: 700; font-size: 0.875rem; letter-spacing: -0.02em; }
+    .nav { display: flex; align-items: center; gap: var(--space-1); }
+    .nav__link {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem; font-weight: 500;
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      transition: color 0.15s, background 0.15s;
+      cursor: pointer;
+    }
+    .nav__link:hover { color: var(--color-text-primary); background: rgba(51, 65, 85, 0.5); }
+    .nav__link--active { color: var(--color-text-primary); background: rgba(59, 130, 246, 0.15); }
+    .nav__link svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem; font-weight: 500;
+      border: none; cursor: pointer;
+      transition: filter 0.15s, background 0.15s;
+      min-height: 36px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover { filter: brightness(1.15); }
+    .btn:active { filter: brightness(0.95); }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn--sm { min-height: 32px; padding: 0 var(--space-3); font-size: 0.75rem; }
+    .btn--primary { background: var(--color-primary); color: white; }
+    .btn--primary:hover { background: var(--color-primary-hover); }
+    .btn--success { background: #059669; color: white; }
+    .btn--danger { background: var(--color-error); color: white; }
+    .btn--ghost { background: transparent; color: var(--color-text-secondary); border: 1px solid var(--color-border); }
+    .btn--ghost:hover { color: var(--color-text-primary); border-color: var(--color-text-tertiary); }
+    .btn--full { width: 100%; }
+
+    /* ── Badges & Pills ── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 2px 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.6875rem; font-weight: 600;
+      letter-spacing: 0.025em;
+      text-transform: uppercase;
+    }
+    .badge--running { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .badge--completed { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .badge--failed { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    .badge--awaiting { background: rgba(139, 92, 246, 0.15); color: #a78bfa; }
+    .badge--pending { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .badge--cancelled { background: rgba(100, 116, 139, 0.15); color: #94a3b8; }
+
+    .command-pill {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+    }
+    .command-pill--chat { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+    .command-pill--research { background: rgba(139, 92, 246, 0.15); color: #a78bfa; }
+    .command-pill--debug { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .command-pill--plan { background: rgba(6, 182, 212, 0.15); color: #22d3ee; }
+    .command-pill--build { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .command-pill--design { background: rgba(236, 72, 153, 0.15); color: #f472b6; }
+
+    /* ── Status dots ── */
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .status-dot--running { background: var(--color-success); }
+    .status-dot--running::after {
+      content: ''; position: absolute; inset: -3px;
+      border-radius: 50%; border: 2px solid rgba(16, 185, 129, 0.4);
+      animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(2); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .status-dot--running::after { animation: none !important; }
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .card:hover { border-color: var(--color-border); box-shadow: var(--shadow-sm); }
+    .card__header {
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--color-border-light);
+      background: rgba(2, 6, 23, 0.5);
+    }
+    .card__body { padding: var(--space-5); }
+
+    /* ── Stats Bar ── */
+    .stats-bar {
+      display: flex; flex-wrap: wrap; gap: var(--space-3);
+      margin-bottom: var(--space-6);
+    }
+    .stat-pill {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-full);
+      font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.025em;
+    }
+    .stat-pill--running { background: rgba(16, 185, 129, 0.1); color: #34d399; }
+    .stat-pill--awaiting { background: rgba(139, 92, 246, 0.1); color: #a78bfa; }
+    .stat-pill--error { background: rgba(239, 68, 68, 0.1); color: #f87171; }
+    .stat-pill--total { background: rgba(100, 116, 139, 0.1); color: var(--color-text-secondary); }
+
+    /* ── Execution Cards ── */
+    .exec-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+    }
+    @media (min-width: 640px) { .exec-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .exec-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .exec-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    }
+    .exec-card:hover {
+      border-color: var(--color-border);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .exec-card__header {
+      padding: var(--space-4);
+      border-bottom: 1px solid var(--color-border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .exec-card__body { padding: var(--space-4); }
+    .exec-card__id { font-size: 0.6875rem; color: var(--color-text-muted); font-family: var(--font-mono); }
+    .exec-card__title { font-size: 0.875rem; font-weight: 600; margin-top: var(--space-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .exec-card__footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-3) var(--space-4);
+      border-top: 1px solid var(--color-border-light);
+      background: rgba(2, 6, 23, 0.4);
+      font-size: 0.6875rem; color: var(--color-text-tertiary);
+    }
+    .exec-card__elapsed { font-family: var(--font-mono); }
+    .exec-card__actions {
+      display: flex; gap: var(--space-2);
+      padding: var(--space-3) var(--space-4);
+      border-top: 1px solid var(--color-border-light);
+      background: rgba(2, 6, 23, 0.4);
+    }
+
+    /* ── Section Labels ── */
+    .section-label {
+      font-size: 0.6875rem; font-weight: 600;
+      color: var(--color-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--space-4);
+    }
+
+    /* ── Divider ── */
+    .section-divider {
+      border-top: 1px solid var(--color-border-light);
+      margin: var(--space-12) 0;
+    }
+
+    /* ── Main ── */
+    .main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-6);
+    }
+    .page-title { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+    .page-desc { font-size: 0.8125rem; color: var(--color-text-secondary); margin-top: var(--space-1); }
+    .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: var(--space-6); gap: var(--space-4); }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+      margin-bottom: var(--space-6);
+    }
+    .toolbar__inner {
+      display: flex; flex-direction: column; gap: var(--space-3);
+    }
+    @media (min-width: 640px) {
+      .toolbar__inner { flex-direction: row; align-items: center; }
+    }
+    .toolbar__search {
+      position: relative; flex: 1;
+    }
+    .toolbar__search svg {
+      position: absolute; left: var(--space-3); top: 50%;
+      transform: translateY(-50%);
+      width: 16px; height: 16px; color: var(--color-text-muted);
+    }
+    .toolbar__search input, .toolbar__filter {
+      background: var(--color-surface-tertiary);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-2) var(--space-3);
+      font-size: 0.8125rem; color: var(--color-text-primary);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .toolbar__search input {
+      width: 100%;
+      padding-left: 36px;
+    }
+    .toolbar__search input:focus, .toolbar__filter:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    .toolbar__filter { min-height: 36px; cursor: pointer; }
+
+    /* ── Skeleton ── */
+    .skeleton {
+      background: linear-gradient(90deg, var(--color-surface-secondary) 25%, var(--color-border) 50%, var(--color-surface-secondary) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+      border-radius: var(--radius-sm);
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ── Empty State ── */
+    .empty-state {
+      text-align: center;
+      padding: var(--space-12) var(--space-6);
+      background: var(--color-surface);
+      border: 1px dashed var(--color-border);
+      border-radius: var(--radius-lg);
+    }
+    .empty-state__icon { width: 48px; height: 48px; color: var(--color-text-muted); margin: 0 auto var(--space-4); }
+    .empty-state__title { font-size: 1rem; font-weight: 600; color: var(--color-text-secondary); margin-bottom: var(--space-2); }
+    .empty-state__desc { font-size: 0.8125rem; color: var(--color-text-tertiary); max-width: 360px; margin: 0 auto var(--space-5); line-height: 1.6; }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+    }
+    .modal-overlay--visible { display: flex; }
+    .modal {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 640px;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal--wide { max-width: 800px; }
+    .modal__header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-5);
+      border-bottom: 1px solid var(--color-border-light);
+    }
+    .modal__title { font-size: 1rem; font-weight: 600; }
+    .modal__subtitle { font-size: 0.75rem; color: var(--color-text-tertiary); margin-top: 2px; }
+    .modal__body { padding: var(--space-5); overflow-y: auto; flex: 1; }
+    .modal__footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-5);
+      border-top: 1px solid var(--color-border-light);
+      background: rgba(2, 6, 23, 0.4);
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+
+    /* ── Gate Items ── */
+    .gate-item {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      transition: border-color 0.15s;
+    }
+    .gate-item:hover { border-color: var(--color-text-tertiary); }
+
+    /* ── Form ── */
+    .form-group { margin-bottom: var(--space-4); }
+    .form-label {
+      display: block; font-size: 0.8125rem; font-weight: 500;
+      color: var(--color-text-secondary); margin-bottom: var(--space-2);
+    }
+    .form-textarea {
+      width: 100%;
+      background: var(--color-surface-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-2) var(--space-3);
+      font-size: 0.8125rem; color: var(--color-text-primary);
+      font-family: var(--font-sans);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      resize: vertical;
+      min-height: 80px;
+    }
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    /* ── Scrollbar ── */
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: var(--color-surface); }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ Header ═══ -->
+  <header class="header">
+    <div class="header__inner">
+      <div class="brand">
+        <div class="brand__icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <span class="brand__text">Pi Manager</span>
+      </div>
+      <nav class="nav">
+        <a href="01-dashboard.html" class="nav__link nav__link--active">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          Dashboard
+        </a>
+        <a href="02-pi-instances.html" class="nav__link">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
+          Pi Instances
+        </a>
+      </nav>
+      <div style="display: flex; align-items: center; gap: var(--space-2);">
+        <button class="btn btn--sm btn--ghost" onclick="document.getElementById('gateModal').classList.add('modal-overlay--visible')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          3 Gates
+        </button>
+        <button class="btn btn--sm btn--primary" onclick="document.getElementById('launchModal').classList.add('modal-overlay--visible')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          New Task
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Executions</h1>
+        <p class="page-desc">Monitor and manage Pi agent executions across all instances</p>
+      </div>
+    </div>
+
+    <!-- ═══ Stats Bar ═══ -->
+    <div class="stats-bar">
+      <span class="stat-pill stat-pill--running">
+        <span class="status-dot status-dot--running" style="position:relative;"></span>
+        2 Running
+      </span>
+      <span class="stat-pill stat-pill--awaiting">
+        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.268 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
+        3 Awaiting
+      </span>
+      <span class="stat-pill stat-pill--error">
+        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        5 Failed
+      </span>
+      <span class="stat-pill stat-pill--total">
+        42 Total
+      </span>
+    </div>
+
+    <!-- ═══ Toolbar ═══ -->
+    <div class="toolbar">
+      <div class="toolbar__inner">
+        <div class="toolbar__search">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" placeholder="Search executions, projects…">
+        </div>
+        <select class="toolbar__filter">
+          <option value="">All statuses</option>
+          <option value="running">Running</option>
+          <option value="completed">Completed</option>
+          <option value="failed">Failed</option>
+          <option value="awaiting_input">Awaiting Input</option>
+          <option value="pending">Pending</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <select class="toolbar__filter">
+          <option value="">All instances</option>
+          <option value="1">pi-frontend — /Users/kyle/pi-frontend</option>
+          <option value="2">pi-backend — /Users/kyle/pi-api</option>
+          <option value="3">pi-ml — /Users/kyle/pi-ml-service</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ═══ Execution Cards (Populated State) ═══ -->
+    <div class="section-label">Recent Executions</div>
+    <div class="exec-grid">
+
+      <!-- Card 1: Awaiting Input -->
+      <div class="exec-card">
+        <div class="exec-card__header">
+          <div style="display: flex; align-items: center; gap: var(--space-2);">
+            <span class="status-dot" style="background: var(--color-violet); position:relative; box-shadow: 0 0 6px rgba(139, 92, 246, 0.5);"></span>
+            <span class="badge badge--awaiting">Awaiting</span>
+          </div>
+          <span class="exec-card__id">14m ago</span>
+        </div>
+        <div class="exec-card__body">
+          <div class="exec-card__id">#pi-8x4k</div>
+          <div class="exec-card__title">Implement OAuth2 login flow</div>
+          <div style="display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font-size: 0.6875rem; color: var(--color-text-tertiary);">
+            <span>pi-frontend</span>
+            <span class="command-pill command-pill--chat">chat</span>
+          </div>
+        </div>
+        <div class="exec-card__footer">
+          <span class="mono">00:14:23</span>
+          <a href="04-execution-detail.html" style="color: var(--color-primary); font-size: 0.6875rem; font-weight: 500; text-decoration: none;" onclick="event.preventDefault(); location.href='04-execution-detail.html'">View →</a>
+        </div>
+        <div class="exec-card__actions">
+          <button class="btn btn--sm btn--success btn--full" onclick="alert('Approved #pi-8x4k (mocked)')">Approve</button>
+          <button class="btn btn--sm btn--danger btn--full" onclick="alert('Rejected #pi-8x4k (mocked)')">Reject</button>
+        </div>
+      </div>
+
+      <!-- Card 2: Running -->
+      <div class="exec-card">
+        <div class="exec-card__header">
+          <div style="display: flex; align-items: center; gap: var(--space-2);">
+            <span class="status-dot status-dot--running" style="position:relative;"></span>
+            <span class="badge badge--running">Running</span>
+          </div>
+          <span class="exec-card__id">3m ago</span>
+        </div>
+        <div class="exec-card__body">
+          <div class="exec-card__id">#pi-7j2m</div>
+          <div class="exec-card__title">Refactor auth middleware pipeline</div>
+          <div style="display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font-size: 0.6875rem; color: var(--color-text-tertiary);">
+            <span>pi-backend</span>
+            <span class="command-pill command-pill--build">build</span>
+          </div>
+        </div>
+        <div class="exec-card__footer">
+          <span class="mono">00:03:47</span>
+          <a href="04-execution-detail.html" style="color: var(--color-primary); font-size: 0.6875rem; font-weight: 500; text-decoration: none;" onclick="event.preventDefault(); location.href='04-execution-detail.html'">View →</a>
+        </div>
+        <div class="exec-card__actions">
+          <button class="btn btn--sm btn--ghost btn--full" onclick="alert('Cancelled #pi-7j2m (mocked)')">Cancel</button>
+          <a href="04-execution-detail.html" class="btn btn--sm btn--primary btn--full" style="text-decoration: none;" onclick="event.preventDefault(); location.href='04-execution-detail.html'">View Logs</a>
+        </div>
+      </div>
+
+      <!-- Card 3: Completed -->
+      <div class="exec-card">
+        <div class="exec-card__header">
+          <div style="display: flex; align-items: center; gap: var(--space-2);">
+            <span class="status-dot" style="background: var(--color-success);" ></span>
+            <span class="badge badge--completed">Done</span>
+          </div>
+          <span class="exec-card__id">1h ago</span>
+        </div>
+        <div class="exec-card__body">
+          <div class="exec-card__id">#pi-5n9p</div>
+          <div class="exec-card__title">Design onboarding user flow</div>
+          <div style="display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font-size: 0.6875rem; color: var(--color-text-tertiary);">
+            <span>pi-frontend</span>
+            <span class="command-pill command-pill--design">design</span>
+          </div>
+        </div>
+        <div class="exec-card__footer">
+          <span class="mono">00:22:15</span>
+          <a href="04-execution-detail.html" style="color: var(--color-primary); font-size: 0.6875rem; font-weight: 500; text-decoration: none;" onclick="event.preventDefault(); location.href='04-execution-detail.html'">View →</a>
+        </div>
+        <div class="exec-card__actions">
+          <a href="04-execution-detail.html" class="btn btn--sm btn--primary btn--full" style="text-decoration: none;" onclick="event.preventDefault(); location.href='04-execution-detail.html'">View Logs</a>
+          <button class="btn btn--sm btn--ghost btn--full" onclick="alert('Re-run #pi-5n9p (mocked)')">Re-run</button>
+        </div>
+      </div>
+
+      <!-- Card 4: Running -->
+      <div class="exec-card">
+        <div class="exec-card__header">
+          <div style="display: flex; align-items: center; gap: var(--space-2);">
+            <span class="status-dot status-dot--running" style="position:relative;"></span>
+            <span class="badge badge--running">Running</span>
+          </div>
+          <span class="exec-card__id">7m ago</span>
+        </div>
+        <div class="exec-card__body">
+          <div class="exec-card__id">#pi-3wq8</div>
+          <div class="exec-card__title">Train recommendation model v2</div>
+          <div style="display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font-size: 0.6875rem; color: var(--color-text-tertiary);">
+            <span>pi-ml</span>
+            <span class="command-pill command-pill--research">research</span>
+          </div>
+        </div>
+        <div class="exec-card__footer">
+          <span class="mono">00:07:12</span>
+          <a href="04-execution-detail.html" style="color: var(--color-primary); font-size: 0.6875rem; font-weight: 500; text-decoration: none;" onclick="event.preventDefault(); location.href='04-execution-detail.html'">View →</a>
+        </div>
+        <div class="exec-card__actions">
+          <button class="btn btn--sm btn--ghost btn--full" onclick="alert('Cancelled #pi-3wq8 (mocked)')">Cancel</button>
+          <a href="04-execution-detail.html" class="btn btn--sm btn--primary btn--full" style="text-decoration: none;" onclick="event.preventDefault(); location.href='04-execution-detail.html'">View Logs</a>
+        </div>
+      </div>
+
+      <!-- Card 5: Failed -->
+      <div class="exec-card">
+        <div class="exec-card__header">
+          <div style="display: flex; align-items: center; gap: var(--space-2);">
+            <span class="status-dot" style="background: var(--color-error);"></span>
+            <span class="badge badge--failed">Failed</span>
+          </div>
+          <span class="exec-card__id">2h ago</span>
+        </div>
+        <div class="exec-card__body">
+          <div class="exec-card__id">#pi-1k7r</div>
+          <div class="exec-card__title">Debug CI pipeline timeout</div>
+          <div style="display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font-size: 0.6875rem; color: var(--color-text-tertiary);">
+            <span>pi-backend</span>
+            <span class="command-pill command-pill--debug">debug</span>
+          </div>
+        </div>
+        <div class="exec-card__footer">
+          <span class="mono" style="color: var(--color-error);">00:01:03</span>
+          <a href="04-execution-detail.html" style="color: var(--color-primary); font-size: 0.6875rem; font-weight: 500; text-decoration: none;" onclick="event.preventDefault(); location.href='04-execution-detail.html'">View →</a>
+        </div>
+        <div class="exec-card__actions">
+          <a href="04-execution-detail.html" class="btn btn--sm btn--primary btn--full" style="text-decoration: none;" onclick="event.preventDefault(); location.href='04-execution-detail.html'">View Logs</a>
+          <button class="btn btn--sm btn--ghost btn--full" onclick="alert('Re-run #pi-1k7r (mocked)')">Re-run</button>
+        </div>
+      </div>
+
+      <!-- Card 6: Awaiting Input -->
+      <div class="exec-card">
+        <div class="exec-card__header">
+          <div style="display: flex; align-items: center; gap: var(--space-2);">
+            <span class="status-dot" style="background: var(--color-violet); box-shadow: 0 0 6px rgba(139, 92, 246, 0.5);"></span>
+            <span class="badge badge--awaiting">Awaiting</span>
+          </div>
+          <span class="exec-card__id">22m ago</span>
+        </div>
+        <div class="exec-card__body">
+          <div class="exec-card__id">#pi-9d3f</div>
+          <div class="exec-card__title">Plan database migration strategy</div>
+          <div style="display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font-size: 0.6875rem; color: var(--color-text-tertiary);">
+            <span>pi-backend</span>
+            <span class="command-pill command-pill--plan">plan</span>
+          </div>
+        </div>
+        <div class="exec-card__footer">
+          <span class="mono">00:22:41</span>
+          <a href="04-execution-detail.html" style="color: var(--color-primary); font-size: 0.6875rem; font-weight: 500; text-decoration: none;" onclick="event.preventDefault(); location.href='04-execution-detail.html'">View →</a>
+        </div>
+        <div class="exec-card__actions">
+          <button class="btn btn--sm btn--success btn--full" onclick="alert('Approved #pi-9d3f (mocked)')">Approve</button>
+          <button class="btn btn--sm btn--danger btn--full" onclick="alert('Rejected #pi-9d3f (mocked)')">Reject</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ═══ Empty State ═══ -->
+    <div class="section-divider"></div>
+    <div class="section-label">Empty State — No Executions</div>
+    <div class="empty-state">
+      <svg class="empty-state__icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      <h3 class="empty-state__title">No executions yet</h3>
+      <p class="empty-state__desc">Launch your first Pi agent task to start monitoring executions here.</p>
+      <button class="btn btn--primary" onclick="document.getElementById('launchModal').classList.add('modal-overlay--visible')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        Launch New Task
+      </button>
+    </div>
+
+    <!-- ═══ Loading State ═══ -->
+    <div class="section-divider"></div>
+    <div class="section-label">Loading State — Skeleton Cards</div>
+    <div class="exec-grid">
+      <div class="exec-card" style="pointer-events: none; opacity: 0.6;">
+        <div style="padding: var(--space-4);">
+          <div class="skeleton" style="height: 20px; width: 80px; margin-bottom: var(--space-3);"></div>
+          <div class="skeleton" style="height: 14px; width: 70%; margin-bottom: var(--space-2);"></div>
+          <div class="skeleton" style="height: 14px; width: 40%;"></div>
+        </div>
+        <div style="padding: 0 var(--space-4) var(--space-4);">
+          <div class="skeleton" style="height: 12px; width: 60px;"></div>
+        </div>
+      </div>
+      <div class="exec-card" style="pointer-events: none; opacity: 0.6;">
+        <div style="padding: var(--space-4);">
+          <div class="skeleton" style="height: 20px; width: 70px; margin-bottom: var(--space-3);"></div>
+          <div class="skeleton" style="height: 14px; width: 80%; margin-bottom: var(--space-2);"></div>
+          <div class="skeleton" style="height: 14px; width: 50%;"></div>
+        </div>
+        <div style="padding: 0 var(--space-4) var(--space-4);">
+          <div class="skeleton" style="height: 12px; width: 70px;"></div>
+        </div>
+      </div>
+      <div class="exec-card" style="pointer-events: none; opacity: 0.6;">
+        <div style="padding: var(--space-4);">
+          <div class="skeleton" style="height: 20px; width: 90px; margin-bottom: var(--space-3);"></div>
+          <div class="skeleton" style="height: 14px; width: 60%; margin-bottom: var(--space-2);"></div>
+          <div class="skeleton" style="height: 14px; width: 45%;"></div>
+        </div>
+        <div style="padding: 0 var(--space-4) var(--space-4);">
+          <div class="skeleton" style="height: 12px; width: 55px;"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ═══ Gate Manager Modal ═══ -->
+  <div id="gateModal" class="modal-overlay" onclick="if(event.target===this)this.classList.remove('modal-overlay--visible')">
+    <div class="modal modal--wide">
+      <div class="modal__header">
+        <div style="display: flex; align-items: center; gap: var(--space-3);">
+          <div style="width: 32px; height: 32px; border-radius: var(--radius-sm); background: rgba(139, 92, 246, 0.2); display: flex; align-items: center; justify-content: center;">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          </div>
+          <div>
+            <h2 class="modal__title">Gate Manager</h2>
+            <p class="modal__subtitle">3 executions awaiting your decision</p>
+          </div>
+        </div>
+        <button class="btn btn--sm btn--ghost" onclick="document.getElementById('gateModal').classList.remove('modal-overlay--visible')" style="min-width: 32px; padding: 0;">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal__body space-y-4" style="display: flex; flex-direction: column; gap: var(--space-4);">
+
+        <!-- Gate 1 -->
+        <div class="gate-item">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2);">
+            <div style="display: flex; align-items: center; gap: var(--space-2);">
+              <span class="mono" style="font-size: 0.6875rem; color: var(--color-text-muted);">#pi-8x4k</span>
+              <span class="badge badge--awaiting">Awaiting</span>
+            </div>
+            <span class="mono" style="font-size: 0.6875rem; color: var(--color-text-muted);">14m ago</span>
+          </div>
+          <h4 style="font-size: 0.875rem; font-weight: 600; margin-bottom: var(--space-2);">Implement OAuth2 login flow</h4>
+          <p style="font-size: 0.75rem; color: var(--color-text-secondary); line-height: 1.6;">Pi agent needs approval to write changes to <code style="background: var(--color-surface-tertiary); padding: 1px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.6875rem; color: #c4b5fd;">/src/auth/oauth2.ts</code> and <code style="background: var(--color-surface-tertiary); padding: 1px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.6875rem; color: #c4b5fd;">/src/middleware/session.ts</code> in pi-frontend.</p>
+          <div style="margin-top: var(--space-3);">
+            <textarea class="form-textarea" rows="2" placeholder="Add feedback (optional)…"></textarea>
+          </div>
+          <div style="display: flex; gap: var(--space-2); margin-top: var(--space-2);">
+            <button class="btn btn--sm btn--success btn--full" onclick="alert('Approved #pi-8x4k with feedback (mocked)')">Approve &amp; Continue</button>
+            <button class="btn btn--sm btn--danger btn--full" onclick="alert('Rejected #pi-8x4k (mocked)')">Reject Task</button>
+          </div>
+        </div>
+
+        <!-- Gate 2 -->
+        <div class="gate-item">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2);">
+            <div style="display: flex; align-items: center; gap: var(--space-2);">
+              <span class="mono" style="font-size: 0.6875rem; color: var(--color-text-muted);">#pi-9d3f</span>
+              <span class="badge badge--awaiting">Awaiting</span>
+            </div>
+            <span class="mono" style="font-size: 0.6875rem; color: var(--color-text-muted);">22m ago</span>
+          </div>
+          <h4 style="font-size: 0.875rem; font-weight: 600; margin-bottom: var(--space-2);">Plan database migration strategy</h4>
+          <p style="font-size: 0.75rem; color: var(--color-text-secondary); line-height: 1.6;">Pi agent needs approval to create migration files in <code style="background: var(--color-surface-tertiary); padding: 1px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.6875rem; color: #c4b5fd;">/db/migrate/</code> for the pi-backend instance.</p>
+          <div style="margin-top: var(--space-3);">
+            <textarea class="form-textarea" rows="2" placeholder="Add feedback (optional)…"></textarea>
+          </div>
+          <div style="display: flex; gap: var(--space-2); margin-top: var(--space-2);">
+            <button class="btn btn--sm btn--success btn--full" onclick="alert('Approved #pi-9d3f (mocked)')">Approve &amp; Continue</button>
+            <button class="btn btn--sm btn--danger btn--full" onclick="alert('Rejected #pi-9d3f (mocked)')">Reject Task</button>
+          </div>
+        </div>
+
+        <!-- Gate 3 -->
+        <div class="gate-item">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2);">
+            <div style="display: flex; align-items: center; gap: var(--space-2);">
+              <span class="mono" style="font-size: 0.6875rem; color: var(--color-text-muted);">#pi-6m1a</span>
+              <span class="badge badge--awaiting">Awaiting</span>
+            </div>
+            <span class="mono" style="font-size: 0.6875rem; color: var(--color-text-muted);">38m ago</span>
+          </div>
+          <h4 style="font-size: 0.875rem; font-weight: 600; margin-bottom: var(--space-2);">Update training data pipeline</h4>
+          <p style="font-size: 0.75rem; color: var(--color-text-secondary); line-height: 1.6;">Pi agent needs approval to modify <code style="background: var(--color-surface-tertiary); padding: 1px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.6875rem; color: #c4b5fd;">/src/pipeline/data_loader.py</code> in pi-ml service.</p>
+          <div style="margin-top: var(--space-3);">
+            <textarea class="form-textarea" rows="2" placeholder="Add feedback (optional)…"></textarea>
+          </div>
+          <div style="display: flex; gap: var(--space-2); margin-top: var(--space-2);">
+            <button class="btn btn--sm btn--success btn--full" onclick="alert('Approved #pi-6m1a (mocked)')">Approve &amp; Continue</button>
+            <button class="btn btn--sm btn--danger btn--full" onclick="alert('Rejected #pi-6m1a (mocked)')">Reject Task</button>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal__footer">
+        <span style="font-size: 0.6875rem; color: var(--color-text-muted);">Auto-closes when all gates are resolved</span>
+        <button class="btn btn--sm btn--ghost" onclick="document.getElementById('gateModal').classList.remove('modal-overlay--visible')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Launch Task Modal ═══ -->
+  <div id="launchModal" class="modal-overlay" onclick="if(event.target===this)this.classList.remove('modal-overlay--visible')">
+    <div class="modal">
+      <div class="modal__header">
+        <div style="display: flex; align-items: center; gap: var(--space-3);">
+          <div style="width: 32px; height: 32px; border-radius: var(--radius-sm); background: rgba(59, 130, 246, 0.2); display: flex; align-items: center; justify-content: center;">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          </div>
+          <div>
+            <h2 class="modal__title">Launch New Task</h2>
+            <p class="modal__subtitle">Start a new Pi agent execution</p>
+          </div>
+        </div>
+        <button class="btn btn--sm btn--ghost" onclick="document.getElementById('launchModal').classList.remove('modal-overlay--visible')" style="min-width: 32px; padding: 0;">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="event.preventDefault(); alert('Task launched successfully! (mocked)'); document.getElementById('launchModal').classList.remove('modal-overlay--visible');">
+        <div class="modal__body">
+
+          <!-- Command Type -->
+          <div class="form-group">
+            <label class="form-label">Command Type</label>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+              <button type="button" style="padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--color-primary); background: rgba(59,130,246,0.1); text-align: center; cursor: pointer;" onclick="selectCmdType(this)">
+                <div style="font-size: 0.8125rem; font-weight: 600; color: #60a5fa; margin-bottom: 2px;">Chat</div>
+                <div style="font-size: 0.6875rem; color: var(--color-text-tertiary);">Conversational</div>
+              </button>
+              <button type="button" style="padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-secondary); text-align: center; cursor: pointer;" onclick="selectCmdType(this)">
+                <div style="font-size: 0.8125rem; font-weight: 600; color: #a78bfa; margin-bottom: 2px;">Research</div>
+                <div style="font-size: 0.6875rem; color: var(--color-text-tertiary);">Deep dive</div>
+              </button>
+              <button type="button" style="padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-secondary); text-align: center; cursor: pointer;" onclick="selectCmdType(this)">
+                <div style="font-size: 0.8125rem; font-weight: 600; color: #fbbf24; margin-bottom: 2px;">Debug</div>
+                <div style="font-size: 0.6875rem; color: var(--color-text-tertiary);">Find issues</div>
+              </button>
+              <button type="button" style="padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-secondary); text-align: center; cursor: pointer;" onclick="selectCmdType(this)">
+                <div style="font-size: 0.8125rem; font-weight: 600; color: #22d3ee; margin-bottom: 2px;">Plan</div>
+                <div style="font-size: 0.6875rem; color: var(--color-text-tertiary);">Strategy</div>
+              </button>
+              <button type="button" style="padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-secondary); text-align: center; cursor: pointer;" onclick="selectCmdType(this)">
+                <div style="font-size: 0.8125rem; font-weight: 600; color: #34d399; margin-bottom: 2px;">Build</div>
+                <div style="font-size: 0.6875rem; color: var(--color-text-tertiary);">Implement</div>
+              </button>
+              <button type="button" style="padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-secondary); text-align: center; cursor: pointer;" onclick="selectCmdType(this)">
+                <div style="font-size: 0.8125rem; font-weight: 600; color: #f472b6; margin-bottom: 2px;">Design</div>
+                <div style="font-size: 0.6875rem; color: var(--color-text-tertiary);">UX/UI</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Target Instance -->
+          <div class="form-group">
+            <label class="form-label" for="instance-select">Target Pi Instance</label>
+            <select id="instance-select" style="width: 100%; background: var(--color-surface-secondary); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); font-size: 0.8125rem; color: var(--color-text-primary); min-height: 40px; cursor: pointer;">
+              <option value="">Select an instance…</option>
+              <option value="1">pi-frontend — /Users/kyle/pi-frontend</option>
+              <option value="2">pi-backend — /Users/kyle/pi-api</option>
+              <option value="3">pi-ml — /Users/kyle/pi-ml-service</option>
+            </select>
+          </div>
+
+          <!-- Prompt -->
+          <div class="form-group">
+            <label class="form-label" for="prompt-textarea">Task Prompt</label>
+            <textarea id="prompt-textarea" rows="5" class="form-textarea mono" style="font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.6;" placeholder="Describe what you want the Pi agent to do. Be specific about files, scope, and expected outcome."></textarea>
+            <p style="font-size: 0.6875rem; color: var(--color-text-tertiary); margin-top: 6px;">Be specific about files, scope, and expected outcome for best results.</p>
+          </div>
+
+        </div>
+        <div class="modal__footer">
+          <button type="button" class="btn btn--ghost" onclick="document.getElementById('launchModal').classList.remove('modal-overlay--visible')">Cancel</button>
+          <button type="submit" class="btn btn--primary">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Launch Task
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function selectCmdType(btn) {
+      document.querySelectorAll('.form-group > div > button[type="button"], .form-group > div > [onclick*="selectCmdType"]').forEach(b => {
+        b.style.background = 'var(--color-surface-secondary)';
+        b.style.borderColor = 'var(--color-border)';
+      });
+      btn.style.background = 'rgba(59,130,246,0.1)';
+      btn.style.borderColor = 'var(--color-primary)';
+    }
+
+    document.querySelectorAll('.nav__link').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.querySelectorAll('.nav__link').forEach(l => l.classList.remove('nav__link--active'));
+        this.classList.add('nav__link--active');
+      });
+    });
+  </script>
+</body>
+</html>
