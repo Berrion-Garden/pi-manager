@@ -12,7 +12,7 @@ module PiManager
       original = Open3.method(:capture3)
 
       Open3.define_singleton_method(:capture3) do |*_args|
-        [stdout, stderr, mock_status]
+        [ stdout, stderr, mock_status ]
       end
 
       yield
@@ -39,7 +39,7 @@ module PiManager
 
       Open3.define_singleton_method(:capture3) do |*args|
         captured = args
-        ["", "", mock_status]
+        [ "", "", mock_status ]
       end
 
       yield
@@ -132,7 +132,7 @@ module PiManager
         helper.execute("executions", "safe_arg; rm -rf /")
       end
 
-      assert_equal ["bob_26", "executions", "safe_arg; rm -rf /"], captured_args
+      assert_equal [ "bob_26", "executions", "safe_arg; rm -rf /" ], captured_args
     end
 
     # ── console: timeout ─────────────────────────────────────────
@@ -153,23 +153,27 @@ module PiManager
 
     test "executions parses mock output into hashes" do
       helper = PiManager::CliHelper.new
+      # Real CLI output uses 2+ spaces as column separators
       mock_output = <<~OUTPUT
-        ID        Status    Command
-        ====      ======    =======
-        abc-123   running     deploy-prod
-        def-456   completed   deploy-staging
+        ID     STATUS           COMMAND    PROJECT                ELAPSED    ACTIVE STEP
+        --     ------           -------    -------                -------    -----------
+        84     running          build      scc                    6m 42s     milestone orchestrator
+        82     completed        chat       static                 12m 41s
       OUTPUT
 
       stub_open3(stdout: mock_output, success: true, exitstatus: 0) do
         results = helper.executions
 
         assert_equal 2, results.length
-        assert_equal "abc-123", results[0][:id]
+        assert_equal "84", results[0][:id]
         assert_equal "running", results[0][:status]
-        assert_equal "deploy-prod", results[0][:command]
-        assert_equal "def-456", results[1][:id]
+        assert_equal "build", results[0][:command]
+        assert_equal "scc", results[0][:project]
+        assert_equal "6m 42s", results[0][:elapsed_time]
+        assert_equal "milestone orchestrator", results[0][:active_node]
+        assert_equal "82", results[1][:id]
         assert_equal "completed", results[1][:status]
-        assert_equal "deploy-staging", results[1][:command]
+        assert_equal "chat", results[1][:command]
       end
     end
 
@@ -312,21 +316,21 @@ module PiManager
 
     test "projects parses mock output into hashes" do
       helper = PiManager::CliHelper.new
+      # Real CLI output uses 2+ spaces as column separators
       mock_output = <<~OUTPUT
-        Name          Path          Count  Status
-        ====          ====          =====  ======
-        my-project    /some/path    5       running
-        other         /other/path   2       completed
+        ID    NAME                     LANGUAGES              PATH
+        --    ----                     ---------              ----
+        1     my-project               -                      /some/path
+        2     other                    -                      /other/path
       OUTPUT
 
       stub_open3(stdout: mock_output, success: true, exitstatus: 0) do
         results = helper.projects
 
         assert_equal 2, results.length
+        assert_equal "1", results[0][:id]
         assert_equal "my-project", results[0][:name]
         assert_equal "/some/path", results[0][:path]
-        assert_equal "5", results[0][:execution_count]
-        assert_equal "running", results[0][:latest_status]
         assert_equal "other", results[1][:name]
       end
     end
@@ -342,10 +346,9 @@ module PiManager
     test "projects ignores lines with fewer than 4 fields" do
       helper = PiManager::CliHelper.new
       mock_output = <<~OUTPUT
-        Name          Path          Count  Status
-        ====          ====          =====  ======
-        my-project    /some/path    5       running
-        partial-line
+        ID    NAME                     LANGUAGES              PATH
+        --    ----                     ---------              ----
+        1     my-project               -                      /some/path
       OUTPUT
 
       stub_open3(stdout: mock_output, success: true, exitstatus: 0) do

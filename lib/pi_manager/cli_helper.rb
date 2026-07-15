@@ -25,7 +25,6 @@ module PiManager
     def execute(command, *args)
       Timeout.timeout(30) do
         stdout, stderr, status = Open3.capture3(cli_path, command, *args)
-
         Result.new(
           stdout: stdout,
           stderr: stderr,
@@ -34,62 +33,48 @@ module PiManager
         )
       end
     rescue Timeout::Error
-      Result.new(
-        stdout: "",
-        stderr: "CLI timed out after 30 seconds",
-        status: 124,
-        success?: false
-      )
+      Result.new(stdout: "", stderr: "CLI timed out after 30 seconds", status: 124, success?: false)
     rescue Errno::ENOENT => e
-      Result.new(
-        stdout: "",
-        stderr: "CLI not found: #{cli_path} - #{e.message}",
-        status: 127,
-        success?: false
-      )
-    # Catching StandardError for infrastructure availability failures (CLI binary issues, permissions, etc.)
+      Result.new(stdout: "", stderr: "CLI not found: #{cli_path} - #{e.message}", status: 127, success?: false)
     rescue StandardError => e
-      Result.new(
-        stdout: "",
-        stderr: "Error executing CLI: #{e.message}",
-        status: 1,
-        success?: false
-      )
+      Result.new(stdout: "", stderr: "Error executing CLI: #{e.message}", status: 1, success?: false)
     end
+
+    # ── Executions ────────────────────────────────────────────────
 
     def executions
       result = execute("executions")
       return [] unless result.success?
 
       result.stdout.each_line.filter_map do |line|
-        line = line.strip
-        next if line.empty? || line.start_with?("ID", "==", "-", "──")
+        line_stripped = line.strip
+        next if line_stripped.empty?
+        next if line_stripped.start_with?("ID", "--", "─", "Totals:", "Details:", "Attach:")
 
-        parts = line.split(/\s{2,}/)
-        if parts.length >= 3
-          {
-            id: parts[0],
-            status: parts[1],
-            command: parts[2]
-          }
-        end
+        parts = line_stripped.split(/\s{2,}/)
+        next if parts.length < 5
+
+        {
+          id: parts[0],
+          status: parts[1],
+          command: parts[2],
+          project: parts[3],
+          elapsed_time: parts[4],
+          active_node: parts[5]
+        }
       end
     end
 
+    # ── Execution Status ──────────────────────────────────────────
+
     def execution_status(id)
-      result = execute("execution", "status", id.to_s)
+      result = execute("status", id.to_s)
 
       unless result.success?
         return {
-          id: id.to_s,
-          status: "unknown",
-          command: nil,
-          project: nil,
-          timestamp: nil,
-          graph_name: nil,
-          working_directory: nil,
-          active_node: nil,
-          error: result.stderr
+          id: id.to_s, status: "unknown", command: nil,
+          project: nil, elapsed_time: nil, graph_name: nil,
+          working_directory: nil, active_node: nil, error: result.stderr
         }
       end
 
@@ -99,21 +84,28 @@ module PiManager
         parsed[key.strip.downcase.tr(" ", "_")] = value&.strip if key && value
       end
 
+      # Parse project name from "Path/Name (#ID)" format
+      project_str = parsed["project"] || ""
+      project_name = project_str.match(/\(#(\d+)\)/) ? project_str.split("(").first&.strip : project_str
+
       {
-        id: parsed["id"] || id.to_s,
-        status: parsed["status"] || "unknown",
+        id: parsed["execution"] || id.to_s,
+        status: (parsed["status"] || "unknown").downcase,
         command: parsed["command"],
-        project: parsed["project"],
-        timestamp: parsed["timestamp"],
-        graph_name: parsed["graph_name"],
-        working_directory: parsed["working_directory"],
-        active_node: parsed["active_node"],
+        project: project_name || parsed["project"],
+        elapsed_time: parsed["elapsed"],
+        graph_name: nil,
+        working_directory: parsed["directory"],
+        active_node: parsed["active_step"],
+        timestamp: nil,
         error: nil
       }
     end
 
+    # ── Approve / Reject ──────────────────────────────────────────
+
     def approve(id)
-      result = execute("execution", "approve", id.to_s)
+      result = execute("approve", id.to_s)
       result.id = id.to_s
       result.approved = result.success?
       result
@@ -124,35 +116,55 @@ module PiManager
       raise ArgumentError, "Reason cannot be blank" if reason_str.empty?
       raise ArgumentError, "Reason too long (max 500 characters)" if reason_str.length > 500
 
-      result = execute("execution", "reject", id.to_s, reason_str)
+      result = execute("reject", id.to_s, reason_str)
       result.id = id.to_s
       result.rejected = result.success?
       result.reason = reason_str
       result
     end
 
+    # ── Logs ──────────────────────────────────────────────────────
+
     def logs(id)
-      execute("execution", "logs", id.to_s)
+      execute("logs", id.to_s)
     end
+
+    # ── Projects ──────────────────────────────────────────────────
 
     def projects
       result = execute("projects")
       return [] unless result.success?
 
       result.stdout.each_line.filter_map do |line|
-        line = line.strip
-        next if line.empty? || line.start_with?("Name", "==", "-", "──")
+        line_stripped = line.strip
+        next if line_stripped.empty?
+        next if line_stripped.start_with?("ID", "--", "─") || line_stripped.match?(/^\d+ project/) || line_stripped.start_with?("Templates:")
 
-        parts = line.split(/\s{2,}/)
-        if parts.length >= 4
-          {
-            name: parts[0],
-            path: parts[1],
-            execution_count: parts[2],
-            latest_status: parts[3]
-          }
-        end
+        parts = line_stripped.split(/\s{2,}/)
+        next if parts.length < 3
+
+        {
+          id: parts[0],
+          name: parts[1],
+          path: parts[3] || parts[2],
+          execution_count: nil,
+          latest_status: nil,
+          executions: nil
+        }
       end
+    end
+
+    # ── Cancel / Launch / Doctor ──────────────────────────────────
+
+    def cancel(id)
+      execute("cancel", id.to_s)
+    end
+
+    def launch(command:, prompt:, directory: nil)
+      args = [ command.to_s ]
+      args << "--prompt" << prompt.to_s if prompt.present?
+      args << "--directory" << directory.to_s if directory.present?
+      execute("run", *args)
     end
 
     def doctor

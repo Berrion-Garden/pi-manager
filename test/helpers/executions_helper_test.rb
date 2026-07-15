@@ -2,27 +2,27 @@ require "test_helper"
 
 class ExecutionsHelperTest < ActionView::TestCase
   test "status_dot_class returns correct class for completed" do
-    assert_equal "bg-green-500", status_dot_class("completed")
+    assert_equal "bg-emerald-500", status_dot_class("completed")
   end
 
   test "status_dot_class returns correct class for running" do
-    assert_equal "bg-blue-500", status_dot_class("running")
+    assert_equal "bg-emerald-500", status_dot_class("running")
   end
 
   test "status_dot_class returns correct class for failed" do
     assert_equal "bg-red-500", status_dot_class("failed")
   end
 
+  test "status_dot_class returns correct class for awaiting_input" do
+    assert_equal "bg-violet-500", status_dot_class("awaiting_input")
+  end
+
   test "status_dot_class returns correct class for pending" do
-    assert_equal "bg-yellow-500", status_dot_class("pending")
+    assert_equal "bg-amber-500", status_dot_class("pending")
   end
 
-  test "status_dot_class returns correct class for approved" do
-    assert_equal "bg-green-500", status_dot_class("approved")
-  end
-
-  test "status_dot_class returns correct class for rejected" do
-    assert_equal "bg-red-500", status_dot_class("rejected")
+  test "status_dot_class returns correct class for cancelled" do
+    assert_equal "bg-slate-500", status_dot_class("cancelled")
   end
 
   test "status_dot_class returns correct class for error" do
@@ -49,12 +49,12 @@ class ExecutionsHelperTest < ActionView::TestCase
     assert_equal "Pending", status_label("pending")
   end
 
-  test "status_label returns correct label for approved" do
-    assert_equal "Approved", status_label("approved")
+  test "status_label returns correct label for awaiting_input" do
+    assert_equal "Awaiting Input", status_label("awaiting_input")
   end
 
-  test "status_label returns correct label for rejected" do
-    assert_equal "Rejected", status_label("rejected")
+  test "status_label returns correct label for cancelled" do
+    assert_equal "Cancelled", status_label("cancelled")
   end
 
   test "status_label returns correct label for error" do

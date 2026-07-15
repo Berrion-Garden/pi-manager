@@ -1,37 +1,76 @@
-<h1 class="text-2xl font-bold mb-6">Executions</h1>
+<div class="min-h-screen bg-slate-950" data-controller="fleet" data-fleet-url-value="<%= list_executions_path(format: :json) %>">
+  <!-- Navigation Header -->
+  <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur-sm sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-14">
+        <div class="flex items-center gap-6">
+          <h1 class="text-lg font-bold text-slate-100 tracking-tight">Pi Manager</h1>
+          <nav class="flex gap-1 text-sm">
+            <%= link_to "Dashboard", executions_path, class: "px-3 py-1.5 rounded-md bg-slate-800 text-slate-100 font-medium" %>
+            <%= link_to "Instances", pi_instances_path, class: "px-3 py-1.5 rounded-md text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 transition-colors" %>
+            <%= link_to "New Task", "#", data: { action: "click->fleet#openGateManager" }, class: "px-3 py-1.5 rounded-md text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 transition-colors" %>
+          </nav>
+        </div>
+        <div class="flex items-center gap-3">
+          <button data-action="click->fleet#openGateManager"
+                  class="text-sm px-3 py-1.5 rounded-md bg-violet-500/10 text-violet-400 hover:bg-violet-500/20 transition-colors border border-violet-500/20"
+                  id="gate-manager-btn">
+            <span class="flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+              </svg>
+              Gates
+              <span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-violet-500/20 text-xs font-bold" data-fleet-target="gateCount">
+                <%= @stats[:gates] %>
+              </span>
+            </span>
+          </button>
+          <button data-action="click->fleet#refresh" class="text-slate-400 hover:text-slate-100 p-1.5 rounded-md hover:bg-slate-800 transition-colors" title="Refresh">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
 
-<div class="flex gap-6 mb-6 text-sm">
-  <span class="px-3 py-1 rounded bg-slate-800">Total: <strong><%= @stats[:total] %></strong></span>
-  <span class="px-3 py-1 rounded bg-slate-800">Running: <strong><%= @stats[:running] %></strong></span>
-  <span class="px-3 py-1 rounded bg-slate-800">Gates: <strong><%= @stats[:gates] %></strong></span>
-  <span class="px-3 py-1 rounded bg-slate-800">Errors: <strong><%= @stats[:errors] %></strong></span>
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Stats Bar -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+      <%= render "stats_bar" %>
+    </div>
+
+    <!-- Filter Toolbar -->
+    <div class="mb-6" data-controller="filter">
+      <%= render "filter_toolbar" %>
+    </div>
+
+    <!-- Executions Card Grid -->
+    <div data-filter-target="grid" data-fleet-target="grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <%= render partial: "execution_card", collection: @executions, as: :execution, cached: false %>
+    </div>
+
+    <!-- Empty State -->
+    <% if @executions.empty? %>
+      <div class="text-center py-16">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-800 mb-4">
+          <svg class="w-8 h-8 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+        </div>
+        <h3 class="text-slate-400 font-medium text-lg mb-1">No Executions</h3>
+        <p class="text-slate-500 text-sm">Executions will appear here when agents are running.</p>
+      </div>
+    <% end %>
+
+    <!-- Launch Task Section -->
+    <div class="mt-8 max-w-md mx-auto">
+      <%= render "launch_task_form" %>
+    </div>
+  </main>
 </div>
 
-<table class="w-full text-left border-collapse">
-  <thead>
-    <tr class="border-b border-slate-700 text-slate-400 text-sm uppercase">
-      <th class="py-2 pr-4">ID</th>
-      <th class="py-2 pr-4">Status</th>
-      <th class="py-2 pr-4">Command</th>
-      <th class="py-2">Actions</th>
-    </tr>
-  </thead>
-  <tbody>
-    <% @executions.each do |execution| %>
-      <tr class="border-b border-slate-800 hover:bg-slate-800/50">
-        <td class="py-3 pr-4 font-mono text-sm"><%= execution[:id] %></td>
-        <td class="py-3 pr-4">
-          <span class="inline-block w-2 h-2 rounded-full <%= status_dot_class(execution[:status]) %> mr-2"></span>
-          <%= status_label(execution[:status]) %>
-        </td>
-        <td class="py-3 pr-4 font-mono text-sm"><%= execution[:command] %></td>
-        <td class="py-3">
-          <%= link_to "Show", execution_path(execution[:id]), class: "text-blue-400 hover:text-blue-300 mr-3" %>
-          <%= link_to "Logs", logs_execution_path(execution[:id]), class: "text-blue-400 hover:text-blue-300 mr-3" %>
-          <%= button_to "Approve", approve_execution_path(execution[:id]), method: :post, class: "inline text-green-400 hover:text-green-300 mr-3" %>
-          <%= button_to "Reject", reject_execution_path(execution[:id]), method: :post, class: "inline text-red-400 hover:text-red-300" %>
-        </td>
-      </tr>
-    <% end %>
-  </tbody>
-</table>
+<!-- Gate Manager Modal -->
+<%= render "gate_manager_modal" %>

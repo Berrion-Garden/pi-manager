@@ -6,6 +6,7 @@ class ExecutionsController < ApplicationController
   def index
     @executions = @cli_helper.executions
     @stats = stats_from_executions(@executions)
+    @instances = @cli_helper.projects rescue []
   end
 
   def show
@@ -42,9 +43,35 @@ class ExecutionsController < ApplicationController
     end
   end
 
+  def cancel
+    result = @cli_helper.cancel(params[:id])
+    if result.success?
+      render json: { success: true }
+    else
+      render json: { error: result.stderr }, status: :bad_gateway
+    end
+  end
+
+  def launch
+    result = @cli_helper.launch(
+      command: params[:command],
+      prompt: params[:prompt],
+      directory: params[:directory]
+    )
+    if result.success?
+      render json: { id: result.stdout.strip }, status: :created
+    else
+      render json: { error: result.stderr }, status: :bad_gateway
+    end
+  end
+
   private
 
   def set_cli_helper
     @cli_helper = PiManager::CliHelper.new
+  end
+
+  def stats_from_executions(executions)
+    ExecutionStatsService.call(executions)
   end
 end

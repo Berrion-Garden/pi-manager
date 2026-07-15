@@ -1,0 +1,31 @@
+<%# Gate Manager Modal — centralized gate review overlay %>
+<div data-fleet-target="gateModal" class="hidden">
+  <div class="modal-overlay" data-action="click->fleet#closeGateManager">
+    <div class="modal-panel shadow-lg" data-action="click->fleet#stopPropagation">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800">
+        <h2 class="text-lg font-semibold text-slate-100 flex items-center gap-2">
+          <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          Gate Manager
+        </h2>
+        <button data-action="click->fleet#closeGateManager" class="text-slate-500 hover:text-slate-300 p-1 rounded-md hover:bg-slate-800 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="px-6 py-4">
+        <div data-fleet-target="gateList" class="space-y-3">
+          <!-- Gates will be populated dynamically by Stimulus -->
+          <div class="text-center py-8 text-slate-500">
+            <p>Loading gates...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

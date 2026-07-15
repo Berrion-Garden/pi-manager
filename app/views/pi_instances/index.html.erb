@@ -1,31 +1,71 @@
-<h1 class="text-2xl font-bold mb-6">Pi Instances</h1>
+<%# Pi Instances Index %>
+<div class="min-h-screen bg-slate-950">
+  <!-- Navigation -->
+  <header class="border-b border-slate-800 bg-slate-900/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-14">
+        <div class="flex items-center gap-6">
+          <h1 class="text-lg font-bold text-slate-100 tracking-tight">Pi Manager</h1>
+          <nav class="flex gap-1 text-sm">
+            <%= link_to "Dashboard", executions_path, class: "px-3 py-1.5 rounded-md text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 transition-colors" %>
+            <%= link_to "Instances", pi_instances_path, class: "px-3 py-1.5 rounded-md bg-slate-800 text-slate-100 font-medium" %>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </header>
 
-<table class="w-full text-left border-collapse">
-  <thead>
-    <tr class="border-b border-slate-700 text-slate-400 text-sm uppercase">
-      <th class="py-2 pr-4">Name</th>
-      <th class="py-2 pr-4">Path</th>
-      <th class="py-2 pr-4">Execution Count</th>
-      <th class="py-2">Latest Status</th>
-    </tr>
-  </thead>
-  <tbody>
-    <% @projects.each do |project| %>
-      <tr class="border-b border-slate-800 hover:bg-slate-800/50">
-        <td class="py-3 pr-4 font-mono text-sm">
-          <%= link_to project[:name], pi_instance_path(project[:name]), class: "text-blue-400 hover:text-blue-300" %>
-        </td>
-        <td class="py-3 pr-4 font-mono text-sm"><%= project[:path] %></td>
-        <td class="py-3 pr-4"><%= project[:execution_count] %></td>
-        <td class="py-3">
-          <% if project[:latest_status] %>
-            <span class="inline-block w-2 h-2 rounded-full <%= status_dot_class(project[:latest_status]) %> mr-2"></span>
-            <%= status_label(project[:latest_status]) %>
-          <% else %>
-            <span class="text-slate-500">—</span>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <h1 class="text-2xl font-bold text-slate-100 mb-6">Pi Instances</h1>
+
+    <% if @projects.present? %>
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <% @projects.each do |project| %>
+          <%= link_to pi_instance_path(project[:name]),
+                      class: "bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 hover:bg-slate-800/50 transition-all duration-150 block group" do %>
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center gap-3">
+                <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-500/10 group-hover:bg-blue-500/20 transition-colors">
+                  <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-sm font-semibold text-slate-100 group-hover:text-blue-400 transition-colors"><%= project[:name] %></h3>
+                  <div class="text-xs text-slate-500 font-mono truncate max-w-[200px]" title="<%= project[:path] %>"><%= project[:path] %></div>
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-slate-600 group-hover:text-slate-400 transition-colors flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </div>
+
+            <div class="flex items-center gap-4 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="text-slate-500">Executions:</span>
+                <span class="font-semibold text-slate-100"><%= project[:execution_count] || 0 %></span>
+              </div>
+              <% if project[:latest_status] %>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-slate-500">Status:</span>
+                  <span class="inline-block w-1.5 h-1.5 rounded-full <%= status_dot_class(project[:latest_status]) %>"></span>
+                  <span class="text-slate-100"><%= status_label(project[:latest_status]) %></span>
+                </div>
+              <% end %>
+            </div>
           <% end %>
-        </td>
-      </tr>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="text-center py-16">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-800 mb-4">
+          <svg class="w-8 h-8 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+        </div>
+        <h3 class="text-slate-400 font-medium text-lg mb-1">No Instances</h3>
+        <p class="text-slate-500 text-sm">No Pi instances are registered. Start by running a Pi agent in a project directory.</p>
+      </div>
     <% end %>
-  </tbody>
-</table>
+  </main>
+</div>
