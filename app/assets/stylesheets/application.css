@@ -150,3 +150,113 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #475569;
 }
+
+/* Status dots (inline circles for execution status indicators) */
+.dot-running,
+.dot-completed,
+.dot-failed,
+.dot-error,
+.dot-awaiting,
+.dot-pending,
+.dot-cancelled,
+.dot-unknown {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-running,
+.dot-completed {
+  background: #10b981;
+}
+
+.dot-failed,
+.dot-error {
+  background: #ef4444;
+}
+
+.dot-awaiting {
+  background: #8b5cf6;
+}
+
+.dot-pending {
+  background: #f59e0b;
+}
+
+.dot-cancelled {
+  background: #64748b;
+}
+
+.dot-unknown {
+  background: #6b7280;
+}
+
+/* Pulse ring for .dot-running (reuses existing pulse-ring keyframes) */
+.dot-running {
+  position: relative;
+}
+
+.dot-running::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(16, 185, 129, 0.3);
+  animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Status badges (pill-shaped labels for execution status) */
+.badge-running,
+.badge-completed,
+.badge-failed,
+.badge-error,
+.badge-awaiting,
+.badge-pending,
+.badge-cancelled,
+.badge-unknown {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-running,
+.badge-completed {
+  background: rgba(16, 185, 129, 0.1);
+  color: #34d399;
+}
+
+.badge-failed,
+.badge-error {
+  background: rgba(239, 68, 68, 0.1);
+  color: #f87171;
+}
+
+.badge-awaiting {
+  background: rgba(139, 92, 246, 0.1);
+  color: #a78bfa;
+}
+
+.badge-pending {
+  background: rgba(245, 158, 11, 0.1);
+  color: #fbbf24;
+}
+
+.badge-cancelled {
+  background: rgba(100, 116, 139, 0.1);
+  color: #94a3b8;
+}
+
+.badge-unknown {
+  background: rgba(107, 114, 128, 0.1);
+  color: #9ca3af;
+}
+
+/* Respect reduced motion for dot-running pulse */
+@media (prefers-reduced-motion: reduce) {
+  .dot-running::after {
+    animation: none !important;
+  }
+}
