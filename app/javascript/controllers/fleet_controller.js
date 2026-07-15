@@ -114,6 +114,18 @@ export default class extends Controller {
     this.gateModalTarget.classList.add("hidden")
   }
 
+  scrollToLaunch() {
+    const launchForm = document.querySelector('[data-controller="launch"]')
+    if (!launchForm) return
+
+    launchForm.scrollIntoView({ behavior: 'smooth', block: 'center' })
+
+    const commandSelect = document.querySelector('[data-launch-target="command"]')
+    if (commandSelect) {
+      commandSelect.focus()
+    }
+  }
+
   stopPropagation(event) {
     event.stopPropagation()
   }
