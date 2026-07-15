@@ -1,0 +1,320 @@
+require "test_helper"
+require "ostruct"
+
+module PiManager
+  class CliHelperTest < ActiveSupport::TestCase
+    # ── Helper: temporarily replace Open3.capture3 ─────────────────
+
+    private
+
+    def stub_open3(stdout: "", stderr: "", success: true, exitstatus: 0)
+      mock_status = OpenStruct.new(success?: success, exitstatus: exitstatus)
+      original = Open3.method(:capture3)
+
+      Open3.define_singleton_method(:capture3) do |*_args|
+        [stdout, stderr, mock_status]
+      end
+
+      yield
+    ensure
+      Open3.define_singleton_method(:capture3, original) if original
+    end
+
+    def stub_open3_raise(exception = StandardError.new("something went wrong"))
+      original = Open3.method(:capture3)
+
+      Open3.define_singleton_method(:capture3) do |*_args|
+        raise exception
+      end
+
+      yield
+    ensure
+      Open3.define_singleton_method(:capture3, original) if original
+    end
+
+    def stub_open3_and_capture_args
+      captured = nil
+      mock_status = OpenStruct.new(success?: true, exitstatus: 0)
+      original = Open3.method(:capture3)
+
+      Open3.define_singleton_method(:capture3) do |*args|
+        captured = args
+        ["", "", mock_status]
+      end
+
+      yield
+      captured
+    ensure
+      Open3.define_singleton_method(:capture3, original) if original
+    end
+
+    public
+
+    # ── Class structure ──────────────────────────────────────────────
+
+    test "cli_helper is a class" do
+      assert_kind_of Class, PiManager::CliHelper
+    end
+
+    test "cli_path defaults to bob_26" do
+      helper = PiManager::CliHelper.new
+      assert_equal "bob_26", helper.cli_path
+    end
+
+    test "cli_path can be set via constructor" do
+      helper = PiManager::CliHelper.new(cli_path: "/custom/path")
+      assert_equal "/custom/path", helper.cli_path
+    end
+
+    test "cli_path can be set via accessor" do
+      helper = PiManager::CliHelper.new
+      helper.cli_path = "/other/path"
+      assert_equal "/other/path", helper.cli_path
+    end
+
+    test "execute returns a PiManager::CliHelper::Result" do
+      helper = PiManager::CliHelper.new(cli_path: "/nonexistent/cli")
+
+      result = helper.execute("executions")
+
+      assert_kind_of PiManager::CliHelper::Result, result
+      assert_respond_to result, :stdout
+      assert_respond_to result, :stderr
+      assert_respond_to result, :status
+      assert_respond_to result, :success?
+    end
+
+    test "execute returns an error struct when CLI does not exist" do
+      helper = PiManager::CliHelper.new(cli_path: "/nonexistent/cli/binary")
+
+      result = helper.execute("executions")
+
+      assert_not result.success?
+      assert_equal 127, result.status
+      assert_match(/CLI not found/, result.stderr)
+    end
+
+    # ── execute: happy path ─────────────────────────────────────────
+
+    test "execute returns success on happy path" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3(stdout: "stdout output", stderr: "stderr output", success: true, exitstatus: 0) do
+        result = helper.execute("executions")
+
+        assert result.success?
+        assert_equal "stdout output", result.stdout
+        assert_equal "stderr output", result.stderr
+        assert_equal 0, result.status
+      end
+    end
+
+    # ── execute: generic error path ─────────────────────────────────
+
+    test "execute returns error on generic exception" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3_raise(StandardError.new("something went wrong")) do
+        result = helper.execute("executions")
+
+        assert_not result.success?
+        assert_equal 1, result.status
+        assert_match(/Error executing CLI/, result.stderr)
+      end
+    end
+
+    # ── execute: uses array form (no shell injection) ───────────────
+
+    test "execute uses array form to avoid shell injection" do
+      helper = PiManager::CliHelper.new(cli_path: "bob_26")
+
+      captured_args = stub_open3_and_capture_args do
+        helper.execute("executions", "safe_arg; rm -rf /")
+      end
+
+      assert_equal ["bob_26", "executions", "safe_arg; rm -rf /"], captured_args
+    end
+
+    # ── executions ──────────────────────────────────────────────────
+
+    test "executions parses mock output into hashes" do
+      helper = PiManager::CliHelper.new
+      mock_output = <<~OUTPUT
+        ID        Status    Command
+        ====      ======    =======
+        abc-123   running     deploy-prod
+        def-456   completed   deploy-staging
+      OUTPUT
+
+      stub_open3(stdout: mock_output, success: true, exitstatus: 0) do
+        results = helper.executions
+
+        assert_equal 2, results.length
+        assert_equal "abc-123", results[0][:id]
+        assert_equal "running", results[0][:status]
+        assert_equal "deploy-prod", results[0][:command]
+        assert_equal "def-456", results[1][:id]
+        assert_equal "completed", results[1][:status]
+        assert_equal "deploy-staging", results[1][:command]
+      end
+    end
+
+    test "executions returns empty array on failure" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3(stderr: "error msg", success: false, exitstatus: 1) do
+        assert_equal [], helper.executions
+      end
+    end
+
+    # ── execution_status ────────────────────────────────────────────
+
+    test "execution_status parses mock output into hash" do
+      helper = PiManager::CliHelper.new
+      mock_output = <<~OUTPUT
+        ID: abc-123
+        Status: running
+        Command: deploy-prod
+      OUTPUT
+
+      stub_open3(stdout: mock_output, success: true, exitstatus: 0) do
+        result = helper.execution_status("abc-123")
+
+        assert_equal "abc-123", result[:id]
+        assert_equal "running", result[:status]
+        assert_equal "deploy-prod", result[:command]
+      end
+    end
+
+    test "execution_status returns unknown on failure" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3(stderr: "error", success: false, exitstatus: 1) do
+        result = helper.execution_status("abc-123")
+
+        assert_equal "abc-123", result[:id]
+        assert_equal "unknown", result[:status]
+        assert_equal "error", result[:error]
+      end
+    end
+
+    # ── approve ─────────────────────────────────────────────────────
+
+    test "approve returns Result with id and approved" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3(stdout: "approved", success: true, exitstatus: 0) do
+        result = helper.approve("abc-123")
+
+        assert result.success?
+        assert_equal "abc-123", result.id
+        assert result.approved
+      end
+    end
+
+    test "approve returns failed Result on failure" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3(stderr: "error", success: false, exitstatus: 1) do
+        result = helper.approve("abc-123")
+
+        assert_not result.success?
+        assert_equal "abc-123", result.id
+        assert_not result.approved
+      end
+    end
+
+    # ── reject ──────────────────────────────────────────────────────
+
+    test "reject returns Result with id, rejected, and reason" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3(stdout: "rejected", success: true, exitstatus: 0) do
+        result = helper.reject("abc-123", "bad plan")
+
+        assert result.success?
+        assert_equal "abc-123", result.id
+        assert result.rejected
+        assert_equal "bad plan", result.reason
+      end
+    end
+
+    test "reject returns failed Result on failure" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3(stderr: "error", success: false, exitstatus: 1) do
+        result = helper.reject("abc-123", "bad plan")
+
+        assert_not result.success?
+        assert_equal "abc-123", result.id
+        assert_not result.rejected
+        assert_equal "bad plan", result.reason
+      end
+    end
+
+    # ── logs (returns Result, not raw string) ───────────────────────
+
+    test "logs returns Result with stdout containing logs" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3(stdout: "log output line 1", success: true, exitstatus: 0) do
+        result = helper.logs("abc-123")
+
+        assert result.success?
+        assert_equal "log output line 1", result.stdout
+      end
+    end
+
+    test "logs returns failed Result on error" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3(stderr: "error", success: false, exitstatus: 1) do
+        result = helper.logs("abc-123")
+
+        assert_not result.success?
+        assert_equal "", result.stdout
+      end
+    end
+
+    # ── projects ────────────────────────────────────────────────────
+
+    test "projects parses mock output into hashes" do
+      helper = PiManager::CliHelper.new
+      mock_output = <<~OUTPUT
+        Name          Path          Count  Status
+        ====          ====          =====  ======
+        my-project    /some/path    5       running
+        other         /other/path   2       completed
+      OUTPUT
+
+      stub_open3(stdout: mock_output, success: true, exitstatus: 0) do
+        results = helper.projects
+
+        assert_equal 2, results.length
+        assert_equal "my-project", results[0][:name]
+        assert_equal "/some/path", results[0][:path]
+        assert_equal "5", results[0][:execution_count]
+        assert_equal "running", results[0][:latest_status]
+        assert_equal "other", results[1][:name]
+      end
+    end
+
+    test "projects returns empty array on failure" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3(stderr: "error", success: false, exitstatus: 1) do
+        assert_equal [], helper.projects
+      end
+    end
+
+    # ── doctor ──────────────────────────────────────────────────────
+
+    test "doctor returns stdout" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3(stdout: "all systems good", success: true, exitstatus: 0) do
+        assert_equal "all systems good", helper.doctor
+      end
+    end
+  end
+end
