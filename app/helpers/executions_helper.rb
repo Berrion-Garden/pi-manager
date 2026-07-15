@@ -36,13 +36,6 @@ module ExecutionsHelper
   end
 
   def stats_from_executions(executions)
-    return { gates: 0, errors: 0, running: 0, total: 0 } if executions.blank?
-
-    {
-      gates: executions.count { |e| e["status"] == "gates" || e[:status] == "gates" },
-      errors: executions.count { |e| %w[failed error rejected].include?(e["status"] || e[:status]) },
-      running: executions.count { |e| (e["status"] || e[:status]) == "running" },
-      total: executions.size
-    }
+    ExecutionStatsService.call(executions)
   end
 end

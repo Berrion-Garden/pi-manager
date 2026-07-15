@@ -1,13 +1,9 @@
 require "open3"
-require "ostruct"
+require "timeout"
 
 module PiManager
   class CliHelper
-    class Result < OpenStruct
-      def success?
-        self[:success?]
-      end
-    end
+    Result = Struct.new(:stdout, :stderr, :status, :success?, :id, :approved, :rejected, :reason)
 
     attr_accessor :cli_path
 
@@ -16,27 +12,37 @@ module PiManager
     end
 
     def execute(command, *args)
-      stdout, stderr, status = Open3.capture3(cli_path, command, *args)
+      Timeout.timeout(30) do
+        stdout, stderr, status = Open3.capture3(cli_path, command, *args)
 
+        Result.new(
+          stdout,
+          stderr,
+          status.exitstatus,
+          status.success?
+        )
+      end
+    rescue Timeout::Error
       Result.new(
-        stdout: stdout,
-        stderr: stderr,
-        status: status.exitstatus,
-        success?: status.success?
+        "",
+        "CLI timed out after 30 seconds",
+        124,
+        false
       )
     rescue Errno::ENOENT => e
       Result.new(
-        stdout: "",
-        stderr: "CLI not found: #{cli_path} - #{e.message}",
-        status: 127,
-        success?: false
+        "",
+        "CLI not found: #{cli_path} - #{e.message}",
+        127,
+        false
       )
+    # Catching StandardError for infrastructure availability failures (CLI binary issues, permissions, etc.)
     rescue => e
       Result.new(
-        stdout: "",
-        stderr: "Error executing CLI: #{e.message}",
-        status: 1,
-        success?: false
+        "",
+        "Error executing CLI: #{e.message}",
+        1,
+        false
       )
     end
 
@@ -61,7 +67,20 @@ module PiManager
 
     def execution_status(id)
       result = execute("execution", "status", id.to_s)
-      return { id: id.to_s, status: "unknown", error: result.stderr } unless result.success?
+
+      unless result.success?
+        return {
+          id: id.to_s,
+          status: "unknown",
+          command: nil,
+          project: nil,
+          timestamp: nil,
+          graph_name: nil,
+          working_directory: nil,
+          active_node: nil,
+          error: result.stderr
+        }
+      end
 
       parsed = {}
       result.stdout.each_line do |line|
@@ -89,10 +108,14 @@ module PiManager
     end
 
     def reject(id, reason)
-      result = execute("execution", "reject", id.to_s, reason.to_s)
+      reason_str = reason.to_s.strip
+      raise ArgumentError, "Reason cannot be blank" if reason_str.empty?
+      raise ArgumentError, "Reason too long (max 500 characters)" if reason_str.length > 500
+
+      result = execute("execution", "reject", id.to_s, reason_str)
       result.id = id.to_s
       result.rejected = result.success?
-      result.reason = reason.to_s
+      result.reason = reason_str
       result
     end
 
@@ -109,7 +132,7 @@ module PiManager
         next if line.empty? || line.start_with?("Name", "==", "-", "──")
 
         parts = line.split(/\s{2,}/)
-        if parts.length >= 2
+        if parts.length >= 4
           {
             name: parts[0],
             path: parts[1],
@@ -121,8 +144,7 @@ module PiManager
     end
 
     def doctor
-      result = execute("doctor")
-      result.stdout
+      execute("doctor")
     end
   end
 end

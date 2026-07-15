@@ -1,9 +1,9 @@
 class PiInstancesController < ApplicationController
   def index
-    render json: { pi_instances: [] }
+    raise NotImplementedError, "PiInstancesController#index not yet wired to CliHelper"
   end
 
   def show
-    render json: { id: params[:id], status: "unknown" }
+    raise NotImplementedError, "PiInstancesController#show not yet wired to CliHelper"
   end
 end

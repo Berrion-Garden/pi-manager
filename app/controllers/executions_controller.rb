@@ -1,25 +1,21 @@
 class ExecutionsController < ApplicationController
   def index
-    render json: { executions: [] }
-  end
-
-  def list
-    render json: { executions: [] }
+    raise NotImplementedError, "ExecutionsController#index not yet wired to CliHelper"
   end
 
   def status
-    render json: { id: params[:id], status: "unknown" }
+    raise NotImplementedError, "ExecutionsController#status not yet wired to CliHelper"
   end
 
   def logs
-    render json: { id: params[:id], logs: "" }
+    raise NotImplementedError, "ExecutionsController#logs not yet wired to CliHelper"
   end
 
   def approve
-    render json: { id: params[:id], approved: true }
+    raise NotImplementedError, "ExecutionsController#approve not yet wired to CliHelper"
   end
 
   def reject
-    render json: { id: params[:id], rejected: true, reason: params[:reason] }
+    raise NotImplementedError, "ExecutionsController#reject not yet wired to CliHelper"
   end
 end

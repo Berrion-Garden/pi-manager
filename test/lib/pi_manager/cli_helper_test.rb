@@ -135,6 +135,20 @@ module PiManager
       assert_equal ["bob_26", "executions", "safe_arg; rm -rf /"], captured_args
     end
 
+    # ── console: timeout ─────────────────────────────────────────
+
+    test "execute returns timeout error when CLI hangs" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3_raise(Timeout::Error.new("execution expired")) do
+        result = helper.execute("executions")
+
+        assert_not result.success?
+        assert_equal 124, result.status
+        assert_match(/timed out/, result.stderr)
+      end
+    end
+
     # ── executions ──────────────────────────────────────────────────
 
     test "executions parses mock output into hashes" do
@@ -252,6 +266,24 @@ module PiManager
       end
     end
 
+    test "reject raises ArgumentError for empty reason" do
+      helper = PiManager::CliHelper.new
+
+      error = assert_raises(ArgumentError) do
+        helper.reject("abc-123", "")
+      end
+      assert_match(/cannot be blank/i, error.message)
+    end
+
+    test "reject raises ArgumentError for too-long reason" do
+      helper = PiManager::CliHelper.new
+
+      error = assert_raises(ArgumentError) do
+        helper.reject("abc-123", "x" * 501)
+      end
+      assert_match(/too long/i, error.message)
+    end
+
     # ── logs (returns Result, not raw string) ───────────────────────
 
     test "logs returns Result with stdout containing logs" do
@@ -307,13 +339,44 @@ module PiManager
       end
     end
 
+    test "projects ignores lines with fewer than 4 fields" do
+      helper = PiManager::CliHelper.new
+      mock_output = <<~OUTPUT
+        Name          Path          Count  Status
+        ====          ====          =====  ======
+        my-project    /some/path    5       running
+        partial-line
+      OUTPUT
+
+      stub_open3(stdout: mock_output, success: true, exitstatus: 0) do
+        results = helper.projects
+
+        assert_equal 1, results.length
+        assert_equal "my-project", results[0][:name]
+      end
+    end
+
     # ── doctor ──────────────────────────────────────────────────────
 
-    test "doctor returns stdout" do
+    test "doctor returns Result with stdout on success" do
       helper = PiManager::CliHelper.new
 
       stub_open3(stdout: "all systems good", success: true, exitstatus: 0) do
-        assert_equal "all systems good", helper.doctor
+        result = helper.doctor
+
+        assert result.success?
+        assert_equal "all systems good", result.stdout
+      end
+    end
+
+    test "doctor returns failed Result on failure" do
+      helper = PiManager::CliHelper.new
+
+      stub_open3(stderr: "error msg", success: false, exitstatus: 1) do
+        result = helper.doctor
+
+        assert_not result.success?
+        assert_match(/error msg/, result.stderr)
       end
     end
   end
