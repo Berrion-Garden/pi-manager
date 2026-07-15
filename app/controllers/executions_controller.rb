@@ -1,5 +1,4 @@
 class ExecutionsController < ApplicationController
-
   before_action :set_cli_helper
 
   def index
