@@ -32,5 +32,5 @@
 - Status: COMPLETE
 - Attempt: 1
 - Summary: Fixed 1 Critical + 3 Major findings. Added 7 cache tests + 4 cancel/launch tests (Critical #1 — zero coverage). Fixed card_renderer.js XSS gap: removed `${status}`/`${label}` from innerHTML, set via `.dataset`/`.textContent` (Major #2). Added cli_path discriminator to cache keys (Major #3). Replaced `next []` with uncached return so CLI failures retry (Major #4). Minor fixes: constructor kwarg pattern, cancel/launch unit tests, assertion warnings.
-- Test Results: PASS — 39 runs, 97 assertions, 0 failures, 0 errors, 0 warnings
-- Commit: [pending]
+- Test Results: PASS — 124 tests, 383 assertions, 0 failures, 0 errors, 0 warnings (80 unit + 44 system)
+- Commit: 893a07b
