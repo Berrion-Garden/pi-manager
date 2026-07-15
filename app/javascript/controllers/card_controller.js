@@ -97,6 +97,36 @@ export default class extends Controller {
     }
   }
 
+  async cancel(event) {
+    if (!confirm("Cancel this execution?")) return
+    event.preventDefault()
+
+    const id = this.element.dataset.cardIdValue || this.element.getAttribute("data-card-id-value")
+    if (!id) return
+
+    const csrf = document.querySelector('meta[name=csrf-token]')?.content || ''
+
+    try {
+      const response = await fetch(`/executions/${id}/cancel`, {
+        method: "POST",
+        headers: {
+          "X-CSRF-Token": csrf,
+          "Accept": "application/json"
+        }
+      })
+
+      const data = await response.json()
+      if (data.success) {
+        this.showMessage("Cancelled", "text-red-400")
+        setTimeout(() => window.location.reload(), 1000)
+      } else {
+        this.showMessage(data.error || "Failed to cancel", "text-red-400")
+      }
+    } catch (e) {
+      this.showMessage("Network error", "text-red-400")
+    }
+  }
+
   showMessage(text, colorClass) {
     if (!this.hasMessageTarget) {
       const el = document.createElement("div")

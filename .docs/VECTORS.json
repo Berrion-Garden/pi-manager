@@ -1,0 +1,416 @@
+{
+  "symbols": [
+    {
+      "id": "class_ApplicationController",
+      "symbol": "ApplicationController",
+      "type": "class",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/app/controllers/application_controller.rb",
+      "line": 1,
+      "summary": "",
+      "signature": "ApplicationController",
+      "visibility": "public",
+      "keywords": [
+        "application",
+        "controller"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "module_ErrorHandling",
+      "symbol": "ErrorHandling",
+      "type": "module",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/app/controllers/concerns/error_handling.rb",
+      "line": 1,
+      "summary": "",
+      "signature": "ErrorHandling",
+      "visibility": "public",
+      "keywords": [
+        "error",
+        "handling"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "class_ExecutionsController",
+      "symbol": "ExecutionsController",
+      "type": "class",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/app/controllers/executions_controller.rb",
+      "line": 1,
+      "summary": "",
+      "signature": "ExecutionsController",
+      "visibility": "public",
+      "keywords": [
+        "executions",
+        "controller"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "class_PiInstancesController",
+      "symbol": "PiInstancesController",
+      "type": "class",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/app/controllers/pi_instances_controller.rb",
+      "line": 1,
+      "summary": "",
+      "signature": "PiInstancesController",
+      "visibility": "public",
+      "keywords": [
+        "pi",
+        "instances",
+        "controller"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "module_ApplicationHelper",
+      "symbol": "ApplicationHelper",
+      "type": "module",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/app/helpers/application_helper.rb",
+      "line": 1,
+      "summary": "",
+      "signature": "ApplicationHelper",
+      "visibility": "public",
+      "keywords": [
+        "application",
+        "helper"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "module_ExecutionsHelper",
+      "symbol": "ExecutionsHelper",
+      "type": "module",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/app/helpers/executions_helper.rb",
+      "line": 1,
+      "summary": "",
+      "signature": "ExecutionsHelper",
+      "visibility": "public",
+      "keywords": [
+        "executions",
+        "helper"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "class_ApplicationJob",
+      "symbol": "ApplicationJob",
+      "type": "class",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/app/jobs/application_job.rb",
+      "line": 1,
+      "summary": "",
+      "signature": "ApplicationJob",
+      "visibility": "public",
+      "keywords": [
+        "application",
+        "job"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "class_ApplicationRecord",
+      "symbol": "ApplicationRecord",
+      "type": "class",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/app/models/application_record.rb",
+      "line": 1,
+      "summary": "",
+      "signature": "ApplicationRecord",
+      "visibility": "public",
+      "keywords": [
+        "application",
+        "record"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "class_ExecutionStatsService",
+      "symbol": "ExecutionStatsService",
+      "type": "class",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/app/services/execution_stats_service.rb",
+      "line": 1,
+      "summary": "",
+      "signature": "ExecutionStatsService",
+      "visibility": "public",
+      "keywords": [
+        "execution",
+        "stats",
+        "service"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "module_PiManager",
+      "symbol": "PiManager",
+      "type": "module",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/config/application.rb",
+      "line": 21,
+      "summary": "",
+      "signature": "PiManager",
+      "visibility": "public",
+      "keywords": [
+        "pi",
+        "manager"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "module_PiManager",
+      "symbol": "PiManager",
+      "type": "module",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/lib/pi_manager/cli_helper.rb",
+      "line": 4,
+      "summary": "",
+      "signature": "PiManager",
+      "visibility": "public",
+      "keywords": [
+        "pi",
+        "manager"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "class_ApplicationSystemTestCase",
+      "symbol": "ApplicationSystemTestCase",
+      "type": "class",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/test/application_system_test_case.rb",
+      "line": 3,
+      "summary": "",
+      "signature": "ApplicationSystemTestCase",
+      "visibility": "public",
+      "keywords": [
+        "application",
+        "system",
+        "test",
+        "case"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "class_ErrorHandlingTestController",
+      "symbol": "ErrorHandlingTestController",
+      "type": "class",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/test/controllers/concerns/error_handling_test.rb",
+      "line": 5,
+      "summary": "",
+      "signature": "ErrorHandlingTestController",
+      "visibility": "public",
+      "keywords": [
+        "error",
+        "handling",
+        "test",
+        "controller"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "class_ErrorHandlingTest",
+      "symbol": "ErrorHandlingTest",
+      "type": "class",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/test/controllers/concerns/error_handling_test.rb",
+      "line": 37,
+      "summary": "",
+      "signature": "ErrorHandlingTest",
+      "visibility": "public",
+      "keywords": [
+        "error",
+        "handling",
+        "test"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "class_ExecutionsControllerTest",
+      "symbol": "ExecutionsControllerTest",
+      "type": "class",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/test/controllers/executions_controller_test.rb",
+      "line": 3,
+      "summary": "",
+      "signature": "ExecutionsControllerTest",
+      "visibility": "public",
+      "keywords": [
+        "executions",
+        "controller",
+        "test"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "class_PiInstancesControllerTest",
+      "symbol": "PiInstancesControllerTest",
+      "type": "class",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/test/controllers/pi_instances_controller_test.rb",
+      "line": 3,
+      "summary": "",
+      "signature": "PiInstancesControllerTest",
+      "visibility": "public",
+      "keywords": [
+        "pi",
+        "instances",
+        "controller",
+        "test"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "class_ExecutionsHelperTest",
+      "symbol": "ExecutionsHelperTest",
+      "type": "class",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/test/helpers/executions_helper_test.rb",
+      "line": 3,
+      "summary": "",
+      "signature": "ExecutionsHelperTest",
+      "visibility": "public",
+      "keywords": [
+        "executions",
+        "helper",
+        "test"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "module_PiManager",
+      "symbol": "PiManager",
+      "type": "module",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/test/lib/pi_manager/cli_helper_test.rb",
+      "line": 4,
+      "summary": "",
+      "signature": "PiManager",
+      "visibility": "public",
+      "keywords": [
+        "pi",
+        "manager"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "class_ExecutionStatsServiceTest",
+      "symbol": "ExecutionStatsServiceTest",
+      "type": "class",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/test/services/execution_stats_service_test.rb",
+      "line": 3,
+      "summary": "",
+      "signature": "ExecutionStatsServiceTest",
+      "visibility": "public",
+      "keywords": [
+        "execution",
+        "stats",
+        "service",
+        "test"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "class_DetailPagesTest",
+      "symbol": "DetailPagesTest",
+      "type": "class",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/test/system/detail_pages_test.rb",
+      "line": 3,
+      "summary": "",
+      "signature": "DetailPagesTest",
+      "visibility": "public",
+      "keywords": [
+        "detail",
+        "pages",
+        "test"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "class_ExecutionsFlowTest",
+      "symbol": "ExecutionsFlowTest",
+      "type": "class",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/test/system/executions_flow_test.rb",
+      "line": 3,
+      "summary": "",
+      "signature": "ExecutionsFlowTest",
+      "visibility": "public",
+      "keywords": [
+        "executions",
+        "flow",
+        "test"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "module_ActiveSupport",
+      "symbol": "ActiveSupport",
+      "type": "module",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/test/test_helper.rb",
+      "line": 5,
+      "summary": "",
+      "signature": "ActiveSupport",
+      "visibility": "public",
+      "keywords": [
+        "active",
+        "support"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    }
+  ],
+  "generated_at": "2026-07-15T17:01:39Z"
+}

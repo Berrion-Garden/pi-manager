@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Launch Controller — handles new task form submission
 export default class extends Controller {
-  static targets = ["form", "command", "instance", "prompt", "submitBtn", "error"]
+  static targets = ["form", "command", "instance", "prompt", "submitBtn", "error", "directory"]
 
   connect() {
     // Validate form on input changes
@@ -33,6 +33,16 @@ export default class extends Controller {
     this.submitBtnTarget.value = "Launching..."
     this.hideError()
 
+    // Set directory from selected instance option
+    const selectedOption = this.instanceTarget.options[this.instanceTarget.selectedIndex]
+    const directory = selectedOption?.dataset?.directory || ""
+    if (this.hasDirectoryTarget && directory) {
+      this.directoryTarget.value = directory
+    }
+
+    // Re-read FormData after setting directory
+    const updatedData = new FormData(form)
+
     try {
       const response = await fetch(form.action, {
         method: "POST",
@@ -40,7 +50,7 @@ export default class extends Controller {
           "X-CSRF-Token": document.querySelector('meta[name=csrf-token]')?.content || "",
           "Accept": "application/json"
         },
-        body: data
+        body: updatedData
       })
 
       if (response.redirected) {

@@ -1,0 +1,41 @@
+{
+  "symbols": [
+    {
+      "id": "module_ApplicationHelper",
+      "symbol": "ApplicationHelper",
+      "type": "module",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/app/helpers/application_helper.rb",
+      "line": 1,
+      "summary": "",
+      "signature": "ApplicationHelper",
+      "visibility": "public",
+      "keywords": [
+        "application",
+        "helper"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    },
+    {
+      "id": "module_ExecutionsHelper",
+      "symbol": "ExecutionsHelper",
+      "type": "module",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/app/helpers/executions_helper.rb",
+      "line": 1,
+      "summary": "",
+      "signature": "ExecutionsHelper",
+      "visibility": "public",
+      "keywords": [
+        "executions",
+        "helper"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    }
+  ],
+  "generated_at": "2026-07-15T17:01:39Z"
+}

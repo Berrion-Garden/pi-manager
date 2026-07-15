@@ -1,0 +1,23 @@
+{
+  "symbols": [
+    {
+      "id": "class_ApplicationJob",
+      "symbol": "ApplicationJob",
+      "type": "class",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/app/jobs/application_job.rb",
+      "line": 1,
+      "summary": "",
+      "signature": "ApplicationJob",
+      "visibility": "public",
+      "keywords": [
+        "application",
+        "job"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    }
+  ],
+  "generated_at": "2026-07-15T17:01:39Z"
+}

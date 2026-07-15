@@ -1,0 +1,23 @@
+{
+  "symbols": [
+    {
+      "id": "module_ErrorHandling",
+      "symbol": "ErrorHandling",
+      "type": "module",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/app/controllers/concerns/error_handling.rb",
+      "line": 1,
+      "summary": "",
+      "signature": "ErrorHandling",
+      "visibility": "public",
+      "keywords": [
+        "error",
+        "handling"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    }
+  ],
+  "generated_at": "2026-07-15T17:01:39Z"
+}

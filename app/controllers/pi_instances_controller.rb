@@ -5,6 +5,9 @@ class PiInstancesController < ApplicationController
 
   def index
     @projects = @cli_helper.projects
+  rescue Errno::ENOENT => e
+    @cli_error = "Pi server (bob_26) is not reachable."
+    @projects = []
   end
 
   def show
@@ -14,6 +17,7 @@ class PiInstancesController < ApplicationController
       return
     end
     @instances = [ @project ]
+    @executions = @cli_helper.executions.select { |e| e[:project] == @project[:name] }
   end
 
   private

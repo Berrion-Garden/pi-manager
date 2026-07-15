@@ -49,6 +49,7 @@ class PiInstancesControllerTest < ActionDispatch::IntegrationTest
     with_mocked_cli do |cli|
       data = mock_projects
       cli.define_singleton_method(:projects) { data }
+      cli.define_singleton_method(:executions) { [] }
 
       get pi_instance_path("web-app")
     end

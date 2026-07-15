@@ -7,6 +7,11 @@ class ExecutionsController < ApplicationController
     @executions = @cli_helper.executions
     @stats = stats_from_executions(@executions)
     @instances = @cli_helper.projects rescue []
+  rescue Errno::ENOENT => e
+    @cli_error = "Pi server (bob_26) is not reachable. Start the server or check your PATH."
+    @executions = []
+    @stats = { total: 0, running: 0, gates: 0, errors: 0 }
+    @instances = []
   end
 
   def show

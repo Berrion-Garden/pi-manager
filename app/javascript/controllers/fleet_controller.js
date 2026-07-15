@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Fleet Controller — polls /executions/list every 5s, rebuilds card grid, manages gate modal
 export default class extends Controller {
-  static targets = ["gateCount", "gateModal", "gateList", "grid"]
+  static targets = ["gateCount", "gateModal", "gateList", "grid", "statusIndicator"]
   static values = {
     url: String,
     pollInterval: { type: Number, default: 5000 }
@@ -102,17 +102,25 @@ export default class extends Controller {
         emptyEl.style.display = "none"
       }
 
-      // Flash stats bar to show update happened
-      const statsGrid = document.querySelector(".grid.grid-cols-2.sm\\:grid-cols-4")
-      if (statsGrid) {
-        statsGrid.classList.remove("animate-pulse")
-        // Force reflow then add pulse briefly
-        void statsGrid.offsetWidth
-        statsGrid.classList.add("animate-pulse")
-        setTimeout(() => statsGrid.classList.remove("animate-pulse"), 600)
+      // Update status indicator
+      if (this.hasStatusIndicatorTarget) {
+        this.statusIndicatorTarget.textContent = "Updated just now"
+        this.statusIndicatorTarget.className = "text-xs text-slate-500"
       }
+
+      // Update health dot
+      const healthDot = document.getElementById("health-dot")
+      if (healthDot) healthDot.className = "inline-block w-2 h-2 rounded-full bg-emerald-500"
     } catch (e) {
-      // Silently fail
+      // Show connection error on status indicator
+      if (this.hasStatusIndicatorTarget) {
+        this.statusIndicatorTarget.textContent = "Connection lost"
+        this.statusIndicatorTarget.className = "text-xs text-red-500"
+      }
+
+      // Update health dot
+      const healthDot = document.getElementById("health-dot")
+      if (healthDot) healthDot.className = "inline-block w-2 h-2 rounded-full bg-red-500 status-dot-pulse"
     }
   }
 
@@ -243,17 +251,13 @@ export default class extends Controller {
       Reject
     </button>` : ''}
     ${canCancel ? `
-    <form action="/executions/${id}/cancel" method="post" class="inline" data-turbo="false">
-      <input type="hidden" name="_method" value="post">
-      <input type="hidden" name="authenticity_token" value="${csrf}">
-      <button type="submit" class="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
-              onclick="return confirm('Cancel execution #${id}?')">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-        </svg>
-        Cancel
-      </button>
-    </form>` : ''}
+    <button data-action="click->card#cancel"
+            class="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+      Cancel
+    </button>` : ''}
   </div>
 
   ${isGate ? `

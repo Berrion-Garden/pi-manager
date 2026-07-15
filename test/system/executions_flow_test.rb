@@ -9,6 +9,12 @@ class ExecutionsFlowTest < ApplicationSystemTestCase
     assert page.has_content?("Pi Manager")
   end
 
+  test "dashboard shows health dot" do
+    visit root_path
+    assert_selector "#health-dot"
+    assert_selector "#health-dot.bg-emerald-500"
+  end
+
   test "dashboard shows stats bar" do
     visit root_path
     assert page.has_content?("Total")

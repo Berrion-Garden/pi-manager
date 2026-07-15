@@ -45,12 +45,43 @@
               <% end %>
             </div>
           </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4">
+            <div class="text-xs text-slate-500 uppercase tracking-wide mb-1">Instance ID</div>
+            <div class="text-sm font-mono text-slate-100"><%= @project[:id] %></div>
+          </div>
+        </div>
+
+        <!-- Active Executions -->
+        <div>
+          <h2 class="text-sm font-semibold text-slate-100 mb-3">Active Executions</h2>
+          <% active_execs = @executions.select { |e| %w[running pending awaiting_input].include?(e[:status]) } %>
+          <% if active_execs.any? %>
+            <div class="space-y-2">
+              <% active_execs.each do |execution| %>
+                <div class="flex items-center gap-3 bg-slate-900 border border-slate-800 rounded-lg p-3 hover:border-slate-700 transition-all" data-controller="card" data-card-id-value="<%= execution[:id] %>" data-card-status-value="<%= execution[:status] %>">
+                  <span class="inline-block w-2 h-2 rounded-full <%= status_dot_class(execution[:status]) %> flex-shrink-0"></span>
+                  <span class="font-mono text-xs text-slate-400">#<%= execution[:id] %></span>
+                  <span class="text-xs text-slate-300"><%= execution[:command] %></span>
+                  <span class="text-xs text-slate-500"><%= status_label(execution[:status]) %></span>
+                  <div class="flex-1"></div>
+                  <%= link_to "Logs", logs_execution_path(execution[:id]), class: "text-xs text-blue-400 hover:text-blue-300" %>
+                  <% if %w[running pending].include?(execution[:status]) %>
+                    <button data-action="click->card#cancel" class="text-xs text-red-400 hover:text-red-300">Cancel</button>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg p-6 text-center">
+              <p class="text-slate-500 text-sm">No active executions.</p>
+            </div>
+          <% end %>
         </div>
 
         <!-- Execution History -->
         <div>
           <h2 class="text-sm font-semibold text-slate-100 mb-3">Execution History</h2>
-          <% executions = @project[:executions] || [] %>
+          <% executions = @executions || [] %>
           <% if executions.any? %>
             <div class="space-y-2">
               <% executions.each do |execution| %>
