@@ -29,21 +29,16 @@
 - Commit: ccbd983
 
 ## Milestone 5: Remediation — Review Feedback Fixes
+- Status: PARTIAL (1 critical item remains)
+- Attempt: 1
+- Summary: Most review fixes applied successfully: GATE_STATUSES updated to real CLI values, explicit rescue in executions_controller, CardRenderer extracted from fleet_controller.js, dead code removed (error_handling concern, executions_helper), pi_instances_controller calls @cli_helper.projects once. All tests pass.
+- Remaining Issue: pi_instances#index was NOT updated with explicit `rescue StandardError` pattern — the error_handling concern's `rescue_from StandardError` was removed, but the index action still needs its own inline rescue.
+- Test Results: PASS — 76 unit tests, 44 system tests, 0 failures
+- Commit: b002b0e
+
+## Milestone 6: Remediation Part 2 — pi_instances#index Explicit Rescue
 - Status: PENDING
 - Attempt: 0
-- Summary: Addresses critical and major fixes identified during review
+- Summary: Add explicit rescue to pi_instances#index matching the pattern applied to executions#index
 - Test Results:
 - Commit:
-
-### Review Findings
-- **Critical:** `execution_stats_service.rb` GATE_STATUSES contains placeholder value `"gates"` instead of real CLI status values
-- **Critical:** `pi_instances_controller.rb` find block missing `p[:id] == params[:id]` match
-- **Major:** `fleet_controller.js` needs refactoring — split buildCardHtml, extract matchesFilter, target 200 lines
-- **Major:** `executions_helper.rb` has unused `stats_from_executions` method
-- **Major:** `error_handling.rb` has unused `render_json_error` and `render_json_success` methods
-- **Major:** `pi_instances_controller.rb` calls `@cli_helper.projects` twice
-- **Major:** `executions_controller.rb` uses bare `rescue []` instead of explicit rescue
-- **Major:** `fleet_controller.js` lacks exponential backoff on consecutive failures
-- **Major:** `card_controller.js` uses `console.error` instead of visible error element
-- **Major:** `executions_controller_test.rb` missing Turbo Stream code path coverage
-- **Major:** `Gemfile.lock.bak` stale file needs deletion
