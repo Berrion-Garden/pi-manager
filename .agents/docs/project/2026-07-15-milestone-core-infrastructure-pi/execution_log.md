@@ -3,24 +3,23 @@
 ## Milestone 1: Frontend Infrastructure Bootstrap
 - Status: COMPLETE
 - Attempt: 2
-- Summary: All 3 critical issues from attempt 1 resolved. CSS stylesheet fixed to `"tailwind/application"`, root route added with `pages#home` controller, full rendering chain verified. All verification criteria pass.
+- Summary: All 3 critical issues from attempt 1 resolved. CSS stylesheet fixed, root route added, full rendering chain verified.
 - Test Results: PASS
 - Commit: 5512006 (initial), 93df6f9 (stylesheet fix)
 
 ## Milestone 2: Backend Infrastructure (CLI Helper, Routes, Controllers, Helpers)
 - Status: COMPLETE
 - Attempt: 1
-- Summary: PiManager::CliHelper module, RESTful routes, stub controllers, ExecutionsHelper. 45 backend tests pass.
-- Test Results: PASS — 45 tests, 0 failures
+- Summary: PiManager::CliHelper module, RESTful routes, stub controllers, ExecutionsHelper. Plan acceptance criteria met.
+- Test Results: PASS — 54 tests, 130 assertions, 0 failures
 - Commit: d9a5db9
 
 ## Remediation Milestone: Post-Review Fixes
-- Status: IN_PROGRESS
+- Status: FAILED
 - Attempt: 1
-- Summary: Final review identified 14 issues (1 Critical, 10 Major, 3 Minor) across both milestones
-- Review Findings:
-  - **Critical (1):** `cli_helper.rb:111-119` — `projects` method accesses `parts[2]`/`parts[3]` with only `>= 2` guard; needs `>= 4`
-  - **Major (10):** No timeout on Open3.capture3; fragile Result OpenStruct pattern; doctor ignores CLI failure; stub controllers never call CliHelper; business logic in view helper (stats_from_executions); duplicate index+list routes; inconsistent execution_status hash shape; CSS serving 404 (Propshaft path); reject reason unsanitized; manual testing incomplete
-  - **Minor (3):** Orphaned pages/ directory; empty application_helper.rb; importmap uses stimulus-loading instead of planned stimulus-autoloader
-- Test Results: Pending
-- Commit: N/A
+- Summary: Partial progress only — ExecutionStatsService extracted, CLI helper revised, test count up to 54. But deep review still finds all 14 issues unresolved:
+  - **Critical (1):** `projects` array index guard still `>= 2` instead of `>= 4`
+  - **Major (10):** No Open3 timeout, fragile Result/OpenStruct pattern, doctor ignores failure, stub controllers serve fake data, duplicate routes, inconsistent execution_status hash, CSS 404, unsanitized reject reason, manual testing not run
+  - **Minor (3):** Orphaned pages/ dir, empty application_helper.rb, importmap pin naming
+- Test Results: PASS (54 tests, 0 failures) — but review issues persist
+- Commit: 815aa35 (partial)
