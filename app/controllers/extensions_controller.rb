@@ -6,8 +6,7 @@ class ExtensionsController < ApplicationController
   end
 
   def show
-    @extensions = cli.extensions
-    @extension = @extensions.find { |e| e[:name] == params[:id] }
+    @extension = cli.extensions.find { |e| e[:name] == params[:id] }
     unless @extension
       redirect_to extensions_path, alert: "Extension '#{params[:id]}' not found" and return
     end

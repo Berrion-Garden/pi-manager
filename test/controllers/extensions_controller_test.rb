@@ -4,6 +4,8 @@ require "test_helper"
 require "ostruct"
 
 class ExtensionsControllerTest < ActionDispatch::IntegrationTest
+  parallelize(workers: 1)
+
   setup do
     @sample_list = <<~OUTPUT
       User packages:
@@ -77,6 +79,36 @@ class ExtensionsControllerTest < ActionDispatch::IntegrationTest
       post update_extension_extension_url("npm:test-pkg")
       assert_redirected_to extensions_path
       assert_equal "Updated: npm:test-pkg", flash[:notice]
+    end
+  end
+
+  test "create redirects with alert when install fails" do
+    cli_mock = Object.new
+    cli_mock.define_singleton_method(:install) { |_source| raise StandardError, "CLI install failed" }
+    PiManager::CliHelper.stub(:new, cli_mock) do
+      post extensions_url, params: { source: "npm:fail-pkg" }
+      assert_redirected_to extensions_path
+      assert_match /Install failed/, flash[:alert]
+    end
+  end
+
+  test "destroy redirects with alert when remove fails" do
+    cli_mock = Object.new
+    cli_mock.define_singleton_method(:remove) { |_name| raise StandardError, "CLI remove failed" }
+    PiManager::CliHelper.stub(:new, cli_mock) do
+      delete extension_url("npm:test-pkg")
+      assert_redirected_to extensions_path
+      assert_match /Remove failed/, flash[:alert]
+    end
+  end
+
+  test "update_extension redirects with alert when update fails" do
+    cli_mock = Object.new
+    cli_mock.define_singleton_method(:update) { |_target| raise StandardError, "CLI update failed" }
+    PiManager::CliHelper.stub(:new, cli_mock) do
+      post update_extension_extension_url("npm:test-pkg")
+      assert_redirected_to extensions_path
+      assert_match /Update failed/, flash[:alert]
     end
   end
 end

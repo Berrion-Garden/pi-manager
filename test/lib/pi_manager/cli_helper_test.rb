@@ -5,6 +5,8 @@ require "ostruct"
 
 module PiManager
   class CliHelperTest < ActiveSupport::TestCase
+    parallelize(workers: 1)
+
     setup do
       @cache = ActiveSupport::Cache::NullStore.new
     end
