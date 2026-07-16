@@ -82,5 +82,5 @@ kamal deploy
 
 | Dependency | Type | Required |
 |-----------|------|----------|
-| `bob_26` CLI | Executable binary | Yes — the application cannot function without it |
-| PATH | Environment | `bob_26` must be on PATH (configurable via `cli_path` parameter) |
+| `pi` CLI | Executable binary | Yes — the application cannot function without it |
+| PATH | Environment | `pi` must be on PATH (configurable via `cli_path` parameter in `CliHelper.new`) |

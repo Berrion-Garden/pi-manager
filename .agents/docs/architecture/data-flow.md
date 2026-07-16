@@ -2,23 +2,21 @@
 
 ## Request Lifecycle
 
-### Dashboard Load (Server-Side Initial Render)
+### Dashboard Load (Server-Side Render)
 
 ```
-Browser → GET /executions
+Browser → GET /extensions
   ↓
-ExecutionsController#index
+ExtensionsController#index
   ↓
-  CliHelper.new.executions  →  (cli_path discriminator check → cache read → miss → CLI subprocess → parse → cache write)
-  CliHelper.new.projects    →  (cli_path discriminator check → cache read → miss → CLI subprocess → parse → cache write)
-  ExecutionStatsService.call(@executions)
+  cli.extensions  →  cache read ("cli/extensions") → miss → CLI subprocess ("pi list") → parse → cache write (10s TTL)
   ↓
 Render index.html.erb
-  → _stats_bar.html.erb (server-side stats)
-  → _filter_toolbar.html.erb
-  → _execution_card.html.erb × N (server-side ERB rendering, uses ExecutionsHelper)
-  → _launch_task_form.html.erb
-  → _gate_manager_modal.html.erb
+  → Flash messages (notice/alert)
+  → Install form (with InstallController)
+  → Extension card grid: _extension_card.html.erb × N
+    (each card: name, type badge, source badge, path, Remove/Update buttons)
+  → Empty state if no extensions
   ↓
 HTML delivered to browser
 ```
@@ -26,114 +24,113 @@ HTML delivered to browser
 ### Dashboard Polling (Client-Side Refresh)
 
 ```
-Browser (every 5s) → GET /executions.list.json
+Browser (every 30s) → GET /extensions (with Accept: text/html)
   ↓
-ExecutionsController#list
+ExtensionsController#index
   ↓
-  CliHelper.new.executions  →  (cache read → hit or miss → CLI subprocess if miss → parse → cache write if miss)
+  cli.extensions  →  cache read → hit → return cached data
   ↓
-JSON array returned
+HTML rendered (same as initial load)
   ↓
-FleetController.refresh()
-  → Compute stats client-side
-  → Update stat card DOM elements
-  → CardRenderer.buildCardHtml(exec) × N  →  grid.innerHTML = cardsHtml
-  → Update status indicator, health dot
-  ↓
-On failure: exponential backoff (2^failures × 5000ms, max 60s)
+ExtensionsController.refresh()
+  → DOMParser parse response HTML
+  → Replace grid.innerHTML with new grid content
+  → Replace flash messages
 ```
 
-### Approve/Reject Flow
+### Extension Detail Page
 
 ```
-Browser → Click "Approve" button on card
+Browser → Click extension card (Turbo link) → GET /extensions/npm:test-pkg
   ↓
-CardController.approve(event)
+ExtensionsController#show
   ↓
-  fetch(POST /executions/{id}/approve.json, {CSRF header, FormData})
+  cli.extensions  →  (cache read → hit or miss → CLI if miss)
+  @extensions.find { |e| e[:name] == params[:id] }
   ↓
-ExecutionsController#approve
+  Found → Render show.html.erb (type/source badge, path, Remove/Update buttons)
+  Not found → Redirect to /extensions with alert
   ↓
-  CliHelper.new.approve(id)  →  CLI subprocess: bob_26 approve {id}
-  ↓
-  JSON response: {success: true} or {error: "..."}
-  ↓
-On success: CardController shows message, sets data-card-status-value="running", reloads page after 1s
-On failure: CardController shows error message, re-enables button
+HTML delivered to browser
 ```
 
-### Cancel Flow
+### Install Flow
 
 ```
-Browser → Click "Cancel" button on card
+Browser → Fill source field → Submit form (POST /extensions)
   ↓
-confirm("Cancel this execution?")
+InstallController.submit()
+  → Validate non-blank source
+  → Disable button, show "Installing..."
+  → Standard form submission (Turbo)
   ↓
-CardController.cancel(event)
+ExtensionsController#create
   ↓
-  fetch(POST /executions/{id}/cancel.json, {CSRF header})
+  Validate source.present?
+  cli.install(source)  →  CLI subprocess: pi install {source}
+  Rails.cache.delete("cli/extensions")
   ↓
-ExecutionsController#cancel
+  Success → Redirect to /extensions with notice "Installed: {source}"
+  Failure → Redirect to /extensions with alert "Install failed: {message}"
+```
+
+### Remove Flow
+
+```
+Browser → Click "Remove" on card → Turbo confirm → POST /extensions/{name}
   ↓
-  CliHelper.new.cancel(id)  →  CLI subprocess: bob_26 cancel {id}
+ExtensionsController#destroy
   ↓
-  JSON response: {success: true} or {error: "..."}
+  cli.remove(name)  →  CLI subprocess: pi remove {name}
+  Rails.cache.delete("cli/extensions")
   ↓
-On success: Show "Cancelled" message, reload page after 1s
+  Success → Redirect to /extensions with notice "Removed: {name}"
+  Failure → Redirect to /extensions with alert "Remove failed: {message}"
+```
+
+### Update Flow
+
+```
+Browser → Click "Update" on card → POST /extensions/{name}/update_extension
+  ↓
+ExtensionsController#update_extension
+  ↓
+  target = params[:id].presence
+  cli.update(target)  →  CLI subprocess: pi update {target}  (or pi update if nil)
+  Rails.cache.delete("cli/extensions")
+  ↓
+  Success → Redirect to /extensions with notice "Updated: {target || 'pi'}"
+  Failure → Redirect to /extensions with alert "Update failed: {message}"
 ```
 
 ## Caching Layer
 
 ```
-┌──────────────────────────────────────────────────┐
-│  Controller Action                                │
-│  (e.g., ExecutionsController#index)              │
-└──────────────────────┬───────────────────────────┘
-                       │
+┌──────────────────────────────────────────────┐
+│  ExtensionsController Action                 │
+│  (e.g., ExtensionsController#index)          │
+└──────────────────────┬───────────────────────┘
                        ▼
-┌──────────────────────────────────────────────────┐
-│  CliHelper.executions / .projects                │
-│  @cache.read("cli/{method}/{cli_path}")          │
-└──┬───────────────────────────────────────────────┘
+┌──────────────────────────────────────────────┐
+│  CliHelper.extensions                        │
+│  @cache.read("cli/extensions")               │
+└──┬───────────────────────────────────────────┘
    │
-   ├── HIT ──────────────────────────────────────► Return cached data (no CLI call)
+   ├── HIT ───────────────────────────────► Return cached data (no CLI call)
    │
    └── MISS
          │
          ▼
    ┌──────────────────────────────────────┐
-   │  execute("executions" / "projects")  │
+   │  execute("list")                     │
    │  (Open3.capture3, 30s timeout)       │
    └──┬───────────────────────────────────┘
       │
-      ├── SUCCESS → Parse output → @cache.write(key, data, expires_in: TTL) → Return data
+      ├── SUCCESS → Parse output → @cache.write(key, data, expires_in: 10s) → Return data
       │
-      └── FAILURE → Return [] immediately (NO cache write — prevents stale empty arrays)
+      └── FAILURE → Return [] immediately (NO cache write — prevents stale empty cache)
 ```
 
-## XSS Prevention Flow
+## Cache Invalidation
 
-```
-CLI Output (untrusted data)
-    │
-    ▼
-CliHelper.parse → Ruby hash with string values
-    │
-    ▼
-Controller → JSON serialization (@executions.to_json)
-    │
-    ▼
-FleetController.refresh() → JSON.parse() → exec object
-    │
-    ▼
-CardRenderer.buildCardHtml(exec)
-    │
-    ├── Template phase: structure only, NO user data interpolation
-    │   (only CSS class names from pre-defined maps, CSRF token from meta tag)
-    │
-    └── Data injection phase:
-        ├── .textContent = exec.id/project/command/elapsed → safe (no HTML parsing)
-        ├── .dataset.status = exec.status → safe (DOM API escapes)
-        ├── .href = `/executions/${id}/...` → safe (property assignment escapes)
-        └── .action = `/executions/${id}/approve` → safe (property assignment escapes)
-```
+Cache is explicitly deleted after write operations (`install`, `remove`, `update_extension`) via `Rails.cache.delete("cli/extensions")` in the controller. This ensures the next dashboard load (or poll) fetches fresh data from the CLI.

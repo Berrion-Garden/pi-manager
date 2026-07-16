@@ -2,14 +2,14 @@
 
 ## Purpose
 
-Core wrapper around the `bob_26` CLI tool. Executes subprocess commands, parses structured output, and provides a caching layer to reduce redundant CLI invocations.
+Core wrapper around the `pi` CLI tool. Executes subprocess commands, parses structured output, and provides a caching layer to reduce redundant CLI invocations.
 
 ## Interface
 
 ### Constructor
 
 ```ruby
-PiManager::CliHelper.new(cli_path: "bob_26", cache: Rails.cache)
+PiManager::CliHelper.new(cli_path: "pi", cache: Rails.cache)
 ```
 
 Both parameters have defaults. The `cache` parameter defaults to `Rails.cache` which is a `:null_store` in the test environment (bypassing cache automatically).
@@ -18,32 +18,51 @@ Both parameters have defaults. The `cache` parameter defaults to `Rails.cache` w
 
 | Method | Description | Cache? | Cache Key | TTL |
 |--------|-------------|--------|-----------|-----|
-| `execute(command, *args)` | Raw subprocess invocation via `Open3.capture3` | No | — | — |
-| `executions` | Parse `bob_26 executions` output into array of hashes | Yes | `cli/executions/{cli_path}` | 3s |
-| `execution_status(id)` | Parse `bob_26 status {id}` into detail hash | No | — | — |
-| `approve(id)` | `bob_26 approve {id}`, returns Result with `.approved` flag | No | — | — |
-| `reject(id, reason)` | `bob_26 reject {id} {reason}`, validates reason (max 500 chars) | No | — | — |
-| `logs(id)` | `bob_26 logs {id}`, returns Result with stdout | No | — | — |
-| `projects` | Parse `bob_26 projects` output into array of hashes | Yes | `cli/projects/{cli_path}` | 10s |
-| `project_executions(project_name)` | Filter executions by project name, split into all/active | Yes* | inherits from `executions` | 3s |
-| `cancel(id)` | `bob_26 cancel {id}` | No | — | — |
-| `launch(command:, prompt:, directory: nil)` | `bob_26 run {command} --prompt {prompt} --directory {dir}` | No | — | — |
+| `extensions` | Parse `pi list` output into array of hashes | Yes | `cli/extensions` | 10s |
+| `install(source)` | `pi install {source}`, returns stdout string | No | — | — |
+| `remove(source)` | `pi remove {source}`, returns stdout string | No | — | — |
+| `update(target = nil)` | `pi update {target}` (or `pi update`), returns stdout string | No | — | — |
 
-*\* Indirect — delegates to cached `executions` method, no separate CLI call.*
+### Extension Hash Structure
 
-## Result Type
+```ruby
+{
+  name: "npm:@tintinweb/pi-subagents",  # Full package identifier
+  type: "npm",                           # Package type (npm, git, local)
+  source: "user",                        # Source category (user, system)
+  path: "/home/user/.pi/agent/npm/..."  # Filesystem path (may be nil)
+}
+```
 
-`PiManager::CliHelper::Result` is a `Struct` with fields: `stdout`, `stderr`, `status`, `success?`, `id`, `approved`, `rejected`, `reason`. The last four are populated by specific methods (`approve`, `reject`).
+### Parsing Logic
+
+`parse_extension_list(output)` processes `pi list` output format:
+
+```
+User packages:
+  npm:@tintinweb/pi-subagents
+    /home/user/.pi/agent/npm/node_modules/@tintinweb/pi-subagents
+  npm:cc-safety-net
+    /home/user/.pi/agent/npm/node_modules/cc-safety-net
+System packages:
+  npm:pi-core
+    /usr/lib/pi/node_modules/pi-core
+```
+
+- Lines matching `^[A-Za-z]+\s+packages:\s*$` set the current source category (`user`, `system`)
+- Indented lines (2 spaces) are extension names — parsed for name and type (prefix before `:`)
+- Deeply indented lines (4 spaces) are filesystem paths — assigned to the last extension
 
 ## Caching Details
 
-- Cache keys include `cli_path` discriminator (e.g., `cli/executions/bob_26`) to prevent key collisions between different CLI installations.
+- Single cache key `cli/extensions` (no `cli_path` discriminator — always `pi`).
 - Cache reads use `@cache.read(key)` — returns `nil` on miss, triggering a fresh CLI call.
-- **CLI failures do NOT cache** — if `execute` returns a failed result, an empty array `[]` is returned directly without writing to cache. This prevents transient CLI errors from being cached and masking the real state.
-- Test environment uses `:null_store` by default, so cache is bypassed automatically. Tests can inject mock caches via the `cache:` constructor parameter.
+- **CLI failures do NOT cache** — if `execute` raises, `extensions` returns `[]` without writing to cache.
+- Cache TTL is 10 seconds.
+- Cache is explicitly invalidated after `install`, `remove`, and `update` operations via `Rails.cache.delete("cli/extensions")` in the controller.
 
 ## Security
 
-- **Shell injection prevention:** `Open3.capture3(cli_path, command, *args)` uses array form, never shell strings.
+- **Shell injection prevention:** `Open3.capture3(*cmd)` uses array form, never shell strings.
 - **Timeout protection:** 30-second `Timeout.timeout` wrapper on all subprocess calls.
-- **Error structuring:** ENOENT (CLI not found), timeout, and generic errors are caught and returned as structured Result objects with meaningful stderr messages.
+- **Error handling:** ENOENT, timeout, and non-zero exit are caught; CLI failures log and return empty array (extensions) or raise with descriptive message (install/remove/update).

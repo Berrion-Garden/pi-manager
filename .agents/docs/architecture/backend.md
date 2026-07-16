@@ -5,26 +5,22 @@
 ```
 app/
 ├── controllers/
-│   ├── application_controller.rb       # Base controller (empty)
-│   ├── executions_controller.rb        # Main controller: index, show, list, status, logs, approve, reject, cancel, launch
-│   └── pi_instances_controller.rb      # Instance listing and detail
-├── helpers/
-│   ├── application_helper.rb           # Empty base helper
-│   └── executions_helper.rb            # Status color/label helpers
-└── services/
-    └── execution_stats_service.rb      # Stateless aggregation service
+│   ├── application_controller.rb       # Base controller: CSRF, global error handling
+│   └── extensions_controller.rb        # CRUD for extension packages
+└── views/
+    └── extensions/
+        ├── index.html.erb              # Dashboard: extension grid + install form
+        ├── show.html.erb               # Extension detail page
+        └── _extension_card.html.erb    # Card partial
 
 lib/
 └── pi_manager/
     └── cli_helper.rb                   # CLI subprocess wrapper + caching
 ```
 
-> **Note:** `jobs/`, `models/`, `application_record.rb`, `application_job.rb`, and `concerns/.keep` directories were removed during the final hardening phase as dead AR scaffolding. The application has no ActiveRecord models.
+> **Note:** `jobs/`, `models/`, `helpers/`, and `services/` directories exist but are empty — the application has no ActiveRecord models, no jobs, no helpers, and no service objects. These are leftover Rails scaffolding.
 
 ## Key Modules
 
-- **[CliHelper](backend/cli_helper.md)** — Core CLI wrapper. Parses `bob_26` subprocess output into structured hashes. Provides caching via `Rails.cache` with per-`cli_path` keys.
-- **[ExecutionsController](backend/executions_controller.md)** — Primary controller. All actions delegate to `CliHelper`, with error handling and JSON/HTML dual responses.
-- **[PiInstancesController](backend/pi_instances_controller.md)** — Instance listing and detail pages.
-- **[ExecutionStatsService](backend/execution_stats_service.md)** — Stateless service that computes aggregate counts (gates, errors, running, total) from an execution array.
-- **[ExecutionsHelper](backend/executions_helper.md)** — View helpers for status dot/badge class names and labels.
+- **[CliHelper](backend/cli_helper.md)** — Core CLI wrapper. Parses `pi` subprocess output into structured hashes. Provides caching via `Rails.cache`.
+- **[ExtensionsController](backend/extensions_controller.md)** — Single controller. All actions delegate to `CliHelper`, with error handling and flash message responses.
