@@ -3,48 +3,26 @@
 ## Milestone 1: Complete Review Audit
 - **Status:** COMPLETE
 - **Attempt:** 1
-- **Summary:** Full audit passed. Zero bob_26 references in source code, all 29 tests passing (87 assertions, 0 failures), RuboCop clean (27 files, 0 offenses), Brakeman clean (0 warnings), all routes returning valid HTTP responses, stimulus controllers loading correctly. One soft gap: pi CLI not present on PATH, so live `pi list` output format could not be compared against the parser — parser verified via existing test suite instead.
 - **Commit:** 56fd9a3
+- **Summary:** Full audit passed. Zero bob_26 references, all 29 tests pass (87 assertions), RuboCop 0 offenses, Brakeman 0 warnings, all routes valid. Soft gap: pi CLI not on PATH.
 
-### Test Results
-- `bin/rails test`: **PASS** — 19 runs, 65 assertions, 0 failures, 0 errors, 0 skips
-- `bin/rails test:system`: **PASS** — 10 runs, 22 assertions, 0 failures, 0 errors, 0 skips
-- **Combined**: **29 runs, 87 assertions, 0 failures, 0 errors, 0 skips**
+## Milestone 2: Pi Version + Info Dashboard
+- **Status:** COMPLETE
+- **Attempt:** 1
+- **Commit:** 332d3a9
+- **Summary:** Added `version` and `extension_stats` to CliHelper, dashboard header shows Pi version badge + stats bar (total/user/system/type breakdown), controller wired `@pi_version` and `@stats` to index action.
+- **Test Results:** 25 runs, 83 assertions, 0 failures
 
-### Lint & Security
-- RuboCop: **PASS** — 27 files inspected, 0 offenses
-- Brakeman: **PASS** — 0 security warnings
+## Milestone 3: Pi Config View (Read-Only)
+- **Status:** COMPLETE
+- **Attempt:** 1
+- **Commit:** e8c8d22
+- **Summary:** Added `config` method to CliHelper (CLI parse + settings.json fallback), collapsible config sidebar on dashboard (provider/model/settings), controller wired `@config` to index action.
+- **Test Results:** 42 runs, 133 assertions, 0 failures
 
-### Route Smoke Test (port 8888)
-| Route | Method | Status | Notes |
-|-------|--------|--------|-------|
-| / | GET | 200 | Dashboard loads |
-| /up | GET | 200 | Health check (green body) |
-| /extensions | GET | 200 | Extension list renders |
-| /extensions/npm:test-pkg | GET | 302 | Redirect (expected — no real pi CLI) |
-| /extensions | POST | 302 | Install redirect |
-| /extensions/:id/update_extension | POST | 302 | Update redirect |
-| /extensions/:id | DELETE | 302 | Remove redirect |
-| /nonexistent | GET | 404 | Correct 404 for unknown route |
-
-### Stimulus Controllers
-- `data-controller="extensions"` — present on dashboard
-- `data-controller="install"` — present on dashboard
-- JavaScript controllers load without server-side errors
-
-### Grep Audit (bob_26 staleness)
-- `app/`, `lib/`, `test/`, `config/`: **Zero matches** in production or test code
-- `.agents/`, `.github/`, project root files: References found only in archived historical project plans under `.agents/docs/` — these are archival documents, not active code. No action needed.
-
-### Verification Criteria Checklist
-- [x] Zero `bob_26` references in source files (app/, lib/, test/, config/)
-- [x] All 29 tests pass (unit/integration + system)
-- [x] Zero RuboCop offenses
-- [x] Zero Brakeman security warnings
-- [x] All 7 custom routes return valid HTTP responses (200/302, not 500)
-- [ ] `pi list` output format verified against parser — **SKIPPED** (pi CLI not available on PATH). Parser format documented at `lib/pi_manager/cli_helper.rb:73-110`. Test suite validates parser against sample output matching documented format.
-- [x] No gaps found that require pre-existing code changes
-
-### Soft Gaps
-1. **pi CLI not available**: Live `pi list` format verification not possible. Parser is well-tested (6 unit tests for CliHelper) and matches the documented `pi list` output format.
-2. **No pi CLI in environment**: Expected for a CI/dev environment. M5 addresses `cli_available?` check and graceful error state.
+## Milestone 4: Manual Testing with Real Pi CLI
+- **Status:** COMPLETE
+- **Attempt:** 1
+- **Commit:** e8c8d22
+- **Summary:** End-to-end manual verification against real pi CLI. 7/7 tests passed — health check (200/green body), dashboard loads (12 real extensions), extension detail page (real name/path/actions), Pi version badge (0.80.6), config panel (no config set in env — "unavailable" fallback renders correctly), server log check (zero exceptions), console error check (no JS errors). No code changes required for this milestone.
+- **Soft Gaps:** Config panel shows "Configuration unavailable" fallback because no pi config is set in the test environment — expected behavior, not a bug.
