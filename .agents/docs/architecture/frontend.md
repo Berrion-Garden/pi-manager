@@ -24,7 +24,8 @@ app/javascript/controllers/
 ├── filter_controller.js    # Client-side search + status filter chips
 ├── fleet_controller.js     # Dashboard: polling, stats, gate manager modal
 ├── index.js                # Controller registry (auto-import pattern)
-└── launch_controller.js    # New task launch form validation + submission
+├── launch_controller.js    # New task launch form validation + submission
+└── status_config.js        # Shared status config (dotClass, badgeClass, label, pulse)
 ```
 
 ## Controllers
@@ -34,6 +35,7 @@ app/javascript/controllers/
 - **[CardController](frontend/card_controller.md)** — Per-card Stimulus controller. Handles approve/reject form interactions, cancel button, message display.
 - **[FilterController](frontend/filter_controller.md)** — Client-side filtering by status chip and free-text search.
 - **[LaunchController](frontend/launch_controller.md)** — New task launch form: validates inputs, submits via fetch, redirects on success.
+- **`status_config.js`** — Shared status configuration module. Exports `statusConfig`, `dotColors`, `badgeColors`, and `labels` maps. Single source of truth for status-to-color mappings used by both `card_controller.js` and `card_renderer.js` to ensure bidirectional consistency. Introduced during final hardening (M4 review remediation) to eliminate duplicate status configuration.
 
 ## CSS Safelist
 

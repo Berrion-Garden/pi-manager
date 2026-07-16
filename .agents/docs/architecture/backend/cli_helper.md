@@ -25,8 +25,11 @@ Both parameters have defaults. The `cache` parameter defaults to `Rails.cache` w
 | `reject(id, reason)` | `bob_26 reject {id} {reason}`, validates reason (max 500 chars) | No | — | — |
 | `logs(id)` | `bob_26 logs {id}`, returns Result with stdout | No | — | — |
 | `projects` | Parse `bob_26 projects` output into array of hashes | Yes | `cli/projects/{cli_path}` | 10s |
+| `project_executions(project_name)` | Filter executions by project name, split into all/active | Yes* | inherits from `executions` | 3s |
 | `cancel(id)` | `bob_26 cancel {id}` | No | — | — |
 | `launch(command:, prompt:, directory: nil)` | `bob_26 run {command} --prompt {prompt} --directory {dir}` | No | — | — |
+
+*\* Indirect — delegates to cached `executions` method, no separate CLI call.*
 
 ## Result Type
 

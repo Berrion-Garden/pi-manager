@@ -6,17 +6,11 @@
 app/
 ├── controllers/
 │   ├── application_controller.rb       # Base controller (empty)
-│   ├── concerns/.keep                  # No controller concerns
 │   ├── executions_controller.rb        # Main controller: index, show, list, status, logs, approve, reject, cancel, launch
 │   └── pi_instances_controller.rb      # Instance listing and detail
 ├── helpers/
 │   ├── application_helper.rb           # Empty base helper
 │   └── executions_helper.rb            # Status color/label helpers
-├── jobs/
-│   └── application_job.rb              # Empty base job (no active jobs)
-├── models/
-│   ├── application_record.rb           # Empty base model (AR::Base)
-│   └── concerns/.keep                  # No model concerns
 └── services/
     └── execution_stats_service.rb      # Stateless aggregation service
 
@@ -24,6 +18,8 @@ lib/
 └── pi_manager/
     └── cli_helper.rb                   # CLI subprocess wrapper + caching
 ```
+
+> **Note:** `jobs/`, `models/`, `application_record.rb`, `application_job.rb`, and `concerns/.keep` directories were removed during the final hardening phase as dead AR scaffolding. The application has no ActiveRecord models.
 
 ## Key Modules
 

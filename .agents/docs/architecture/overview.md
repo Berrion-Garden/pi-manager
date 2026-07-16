@@ -20,7 +20,7 @@ Pi Manager is a **Ruby on Rails 8.1** web dashboard for monitoring and controlli
 app/
 ├── controllers/
 │   ├── executions_controller.rb      # CRUD + approve/reject/cancel/launch
-│   └── pi_instances_controller.rb    # Instance/project listing
+│   └── pi_instances_controller.rb    # Instance listing and detail
 ├── helpers/
 │   └── executions_helper.rb          # Status color/label mappings
 ├── javascript/controllers/
@@ -29,6 +29,7 @@ app/
 │   ├── fleet_controller.js           # Dashboard polling + gate manager
 │   ├── filter_controller.js          # Client-side search/filter
 │   ├── launch_controller.js          # New task form submission
+│   ├── status_config.js              # Shared status config (dotClass, badgeClass, label)
 │   └── index.js                      # Stimulus controller registry
 ├── services/
 │   └── execution_stats_service.rb    # Aggregate execution stats
@@ -40,6 +41,8 @@ lib/
 
 test/                                 # Minitest + Capybara system tests
 ```
+
+> **Note:** The application has no `models/`, `jobs/`, or ActiveRecord scaffolding — these were removed during the final hardening phase. The application is entirely stateless.
 
 ## Domain Model
 
@@ -90,6 +93,21 @@ This section documents deviations across all project phases between the original
 - **M3 (Card Controller In-Place Updates):** Replaced all `window.location.reload()` calls with `updateCardStatus()` and `updateCardActions()` in-place DOM updates. Fixed ERB/JS class mismatch — ERB cards now use `dot-*`/`badge-*` semantic classes matching CardRenderer.
 - **M4 (CSS Polish):** Card actions always visible (`opacity: 1`); hover lift gated behind `@media (hover: hover)`; skeleton card placeholders added for initial load.
 - **M5 (Review Remediation):** Fixed 5 bugs: cancel button visibility (uses `can_cancel?` helper), rejectGate content-type (switched to `application/x-www-form-urlencoded`), card#reject blank reason validation, filter_controller memory leak (added `disconnect()`), Escape handler persistence (added `removeEventListener` in `closeGateManager()`).
+
+### Final Hardening Phase (`2026-07-16-final-hardening-pi-manager`)
+
+- **M1 (Push to origin/main):** Code committed and verified locally; push to origin blocked by environment. All 157 tests pass.
+- **M2 (Status Mapping Cross-Reference Sync Test):** Added bidirectional sync test (102 lines) in `test/helpers/executions_helper_test.rb` verifying all 7 statuses match across Ruby helper and 2 JS controller files.
+- **M3 (Production Mode Verification):** All 6 production checks passed.
+- **M4 (Final Audit):** All 8 safety net checks passed. Review identified 7 issues (1 critical XSS, 3 major, 3 minor).
+- **M5 (Review Remediation):** All 7 review findings fixed across 19 files:
+  - CRITICAL: XSS in `fleet_controller.js#loadGates()` — rewritten with `document.createElement` + `.textContent`
+  - MAJOR: maxlength aligned to 500 in both ERB templates
+  - MAJOR: Duplicate status config extracted to `status_config.js`, imported by both `card_controller.js` and `card_renderer.js`
+  - MAJOR: Business logic delegated from `PiInstancesController#show` to `CliHelper#project_executions`
+  - MINOR: Route count updated to 15 in README and project plan
+  - MINOR: Dead AR scaffolding removed (`application_record.rb`, `application_job.rb`, `concerns/.keep`)
+  - MINOR: `@filters` moved from view to `ExecutionsHelper` constant
 
 ### Features Skipped or Deferred
 
