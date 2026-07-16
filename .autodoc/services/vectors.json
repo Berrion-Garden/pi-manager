@@ -1,0 +1,24 @@
+{
+  "symbols": [
+    {
+      "id": "class_ExecutionStatsService",
+      "symbol": "ExecutionStatsService",
+      "type": "class",
+      "scope": "public",
+      "file": "/home/kyle/Projects/pi-manager/app/services/execution_stats_service.rb",
+      "line": 1,
+      "summary": "",
+      "signature": "ExecutionStatsService",
+      "visibility": "public",
+      "keywords": [
+        "execution",
+        "stats",
+        "service"
+      ],
+      "dependencies": [],
+      "consumed_by": [],
+      "parent_module": null
+    }
+  ],
+  "generated_at": "2026-07-16T05:01:48Z"
+}

@@ -1,32 +1,11 @@
 Rails.application.routes.draw do
-  get "up" => "rails/health#show", as: :rails_health_check
+  root "extensions#index"
 
-  resources :executions, only: [ :index, :show ] do
-    collection do
-      get :list
-      post :launch
-    end
-
-    member do
-      get :logs
-      post :cancel
-    end
-
-    # JSON status endpoint for external tooling / debugging
-    defaults format: :json do
-      member do
-        get :status
-        post :approve
-        post :reject
-      end
-    end
+  resources :extensions, only: [ :index, :show, :create, :destroy ] do
+    post :update_extension, on: :member
   end
 
-  resources :pi_instances, only: [ :index, :show ]
-
-  # PWA
-  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  root "executions#index"
+  get "manifest" => "rails/pwa#manifest"
+  get "service-worker" => "rails/pwa#service_worker"
+  get "up" => "rails/health#show", as: :rails_health_check
 end
