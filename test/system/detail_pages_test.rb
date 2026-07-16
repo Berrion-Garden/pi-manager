@@ -311,11 +311,11 @@ class DetailPagesTest < ApplicationSystemTestCase
       visit root_path
     end
 
-    assert_selector ".execution-card[data-status='completed'] span.bg-emerald-500"
-    assert_selector ".execution-card[data-status='running'] span.bg-emerald-500"
-    assert_selector ".execution-card[data-status='awaiting_input'] span.bg-violet-500"
-    assert_selector ".execution-card[data-status='pending'] span.bg-amber-500"
-    assert_selector ".execution-card[data-status='failed'] span.bg-red-500"
+    assert_selector ".execution-card[data-status='completed'] span.dot-completed"
+    assert_selector ".execution-card[data-status='running'] span.dot-running"
+    assert_selector ".execution-card[data-status='awaiting_input'] span.dot-awaiting"
+    assert_selector ".execution-card[data-status='pending'] span.dot-pending"
+    assert_selector ".execution-card[data-status='failed'] span.dot-failed"
   end
 
   test "each execution card shows execution ID" do
@@ -392,7 +392,8 @@ class DetailPagesTest < ApplicationSystemTestCase
 
     within ".execution-card[data-status='completed']" do
       assert_no_button "Reject"
-      assert_no_selector "button[data-action*='card#cancel']"
+      # Cancel button exists in DOM (for JS in-place updates) but is hidden via CSS
+      assert_selector "button[data-action*='card#cancel'].hidden", visible: false
     end
   end
 

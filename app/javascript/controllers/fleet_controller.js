@@ -10,7 +10,28 @@ export default class extends Controller {
 
   _consecutiveFailures = 0
 
+  showSkeletons() {
+    const grid = this.hasGridTarget ? this.gridTarget : document.querySelector('[data-filter-target="grid"]')
+    if (!grid) return
+
+    grid.innerHTML = Array.from({ length: 6 }, () => `
+      <div class="skeleton-card space-y-3">
+        <div class="flex items-center gap-2">
+          <div class="w-2.5 h-2.5 rounded-full bg-slate-800"></div>
+          <div class="skeleton-line-sm"></div>
+          <div class="skeleton-badge"></div>
+        </div>
+        <div class="skeleton-line" style="width: 85%"></div>
+        <div class="skeleton-line" style="width: 55%"></div>
+        <div class="pt-2 border-t border-slate-800/50">
+          <div class="skeleton-line-sm" style="width: 40%"></div>
+        </div>
+      </div>
+    `).join("")
+  }
+
   connect() {
+    this.showSkeletons()
     this.refresh()
     this.startPolling()
   }
@@ -123,6 +144,10 @@ export default class extends Controller {
   closeGateManager() {
     if (!this.hasGateModalTarget) return
     this.gateModalTarget.classList.add("hidden")
+    if (this._escapeHandler) {
+      document.removeEventListener("keydown", this._escapeHandler)
+      this._escapeHandler = null
+    }
   }
 
   scrollToLaunch() {
@@ -254,9 +279,9 @@ export default class extends Controller {
         headers: {
           "X-CSRF-Token": csrf,
           "Accept": "application/json",
-          "Content-Type": "application/json"
+          "Content-Type": "application/x-www-form-urlencoded"
         },
-        body: JSON.stringify({ reason })
+        body: new URLSearchParams({ reason })
       })
 
       if (!response.ok) {

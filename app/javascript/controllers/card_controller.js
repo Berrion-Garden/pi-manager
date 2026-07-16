@@ -74,7 +74,10 @@ export default class extends Controller {
     if (!form) return
 
     const reason = this.reasonInputTarget?.value
-    if (!reason || reason.trim().length === 0) return
+    if (!reason || reason.trim().length === 0) {
+      this.showMessage("Reason is required", "text-amber-400")
+      return
+    }
 
     const submitBtn = form.querySelector('input[type="submit"]')
     submitBtn.disabled = true

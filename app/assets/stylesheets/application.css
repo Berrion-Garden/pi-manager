@@ -31,16 +31,20 @@
   }
 }
 
-/* Card hover overlay */
+/* Card actions — always visible; subtle lift on hover for devices that support it */
 .execution-card .card-actions {
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  opacity: 1;
+  transition: transform 0.2s ease;
 }
 
-.execution-card:hover .card-actions {
-  opacity: 1;
-  transform: translateY(0);
+@media (hover: hover) {
+  .execution-card .card-actions {
+    transform: translateY(0);
+  }
+
+  .execution-card:hover .card-actions {
+    transform: translateY(-2px);
+  }
 }
 
 /* Modal overlay */
@@ -254,8 +258,43 @@
   color: #9ca3af;
 }
 
-/* Respect reduced motion for dot-running pulse */
+/* Skeleton card loading placeholder */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.7; }
+}
+
+.skeleton-card {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 16px;
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+.skeleton-card .skeleton-line {
+  height: 10px;
+  background: #1e293b;
+  border-radius: 4px;
+}
+
+.skeleton-card .skeleton-line-sm {
+  height: 8px;
+  background: #1e293b;
+  border-radius: 4px;
+  width: 60%;
+}
+
+.skeleton-card .skeleton-badge {
+  width: 60px;
+  height: 18px;
+  background: #1e293b;
+  border-radius: 9999px;
+}
+
+/* Respect reduced motion for skeleton pulse */
 @media (prefers-reduced-motion: reduce) {
+  .skeleton-card,
   .dot-running::after {
     animation: none !important;
   }
