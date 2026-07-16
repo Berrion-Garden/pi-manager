@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["grid", "refreshIcon", "count"]
+  static targets = ["grid", "refreshIcon", "count", "flashes"]
   static values = { pollInterval: { type: Number, default: 30000 } }
 
   connect() {
@@ -15,7 +15,7 @@ export default class extends Controller {
 
   refresh() {
     this.refreshIconTarget.classList.add("animate-spin")
-    fetch("/extensions", {
+    fetch(this.element.dataset.extensionsPath || "/extensions", {
       headers: { "Accept": "text/html" }
     })
       .then(r => r.text())
@@ -39,7 +39,7 @@ export default class extends Controller {
   }
 
   fetchStatus() {
-    fetch("/pi_status")
+    fetch(this.element.dataset.piStatusPath || "/pi_status")
       .then(r => r.json())
       .then(data => {
         if (this.hasCountTarget && data.extension_count !== undefined) {

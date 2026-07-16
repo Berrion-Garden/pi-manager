@@ -176,7 +176,7 @@ class ExtensionsFlowTest < ApplicationSystemTestCase
 
   test "dashboard shows cli unavailable error" do
     fail = OpenStruct.new(success?: false, exitstatus: 1)
-    Open3.stub(:capture3, ["", "", fail]) do
+    Open3.stub(:capture3, [ "", "", fail ]) do
       visit extensions_url
 
       assert_text "Pi CLI Not Available"

@@ -129,7 +129,7 @@
 
     <%# Extension Grid %>
     <% if @extensions.any? %>
-      <div data-controller="extensions" data-extensions-target="grid" data-extensions-poll-interval-value="30000" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div data-controller="extensions" data-extensions-target="grid" data-extensions-poll-interval-value="30000" data-extensions-path="/extensions" data-pi-status-path="/pi_status" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <% @extensions.each do |ext| %>
           <%= render partial: "extension_card", locals: { ext: ext } %>
         <% end %>

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class ExtensionsController < ApplicationController
-  before_action :check_cli_available, only: [:create, :destroy, :update_extension]
+  before_action :check_cli_available, only: [ :create, :destroy, :update_extension ]
 
   rescue_from PiManager::CliHelper::CliNotAvailableError do |e|
     Rails.logger.error(e.message)
@@ -24,7 +24,7 @@ class ExtensionsController < ApplicationController
     @extension = cli.extensions.find { |e| e[:name] == params[:id] }
     unless @extension
       redirect_to extensions_path, alert: "Extension '#{params[:id]}' not found"
-      return
+      nil
     end
   end
 
@@ -57,10 +57,15 @@ class ExtensionsController < ApplicationController
 
   def update_extension
     target = params[:id].presence
+    unless target
+      redirect_to extensions_path, alert: "Extension ID is required"
+      return
+    end
+
     begin
       cli.update(target)
       Rails.cache.delete("cli/extensions")
-      redirect_to extensions_path, notice: "Updated: #{target || 'pi'}"
+      redirect_to extensions_path, notice: "Updated: #{target}"
     rescue RuntimeError => e
       redirect_to extensions_path, alert: "Update failed: #{e.message}"
     end
@@ -85,6 +90,6 @@ class ExtensionsController < ApplicationController
     return if @cli_available
 
     redirect_to root_path, alert: "Pi CLI is not available. Please install pi first."
-    return
+    nil
   end
 end

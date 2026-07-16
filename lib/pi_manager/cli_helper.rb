@@ -91,7 +91,7 @@ module PiManager
     # Checks whether the configured path is an executable file.
     # Does NOT use the cache — always reflects current state.
     def cli_available?
-      if @cli_path.include?("/")
+      if @cli_path.start_with?("/")
         File.executable?(@cli_path)
       else
         _, _, status = Open3.capture3("which", @cli_path)

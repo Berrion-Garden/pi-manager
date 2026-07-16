@@ -182,6 +182,16 @@ class ExtensionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "update_extension redirects with alert when id is blank" do
+    File.stub(:executable?, true) do
+      Open3.stub(:capture3, [ @sample_list, "", @ok ]) do
+        post "/extensions/%20/update_extension"
+        assert_redirected_to extensions_path
+        assert_equal "Extension ID is required", flash[:alert]
+      end
+    end
+  end
+
   test "update_extension redirects with alert when update fails" do
     cli_mock = Object.new
     cli_mock.define_singleton_method(:cli_available?) { true }
@@ -197,7 +207,7 @@ class ExtensionsControllerTest < ActionDispatch::IntegrationTest
     sample = "User packages:\n  npm:test\n    /path\n"
     ok = OpenStruct.new(success?: true, exitstatus: 0)
     File.stub(:executable?, true) do
-      Open3.stub(:capture3, [sample, "", ok]) do
+      Open3.stub(:capture3, [ sample, "", ok ]) do
         get pi_status_url
         assert_response :success
         json = response.parsed_body
@@ -211,7 +221,7 @@ class ExtensionsControllerTest < ActionDispatch::IntegrationTest
 
   test "index shows error when pi CLI unavailable" do
     fail = OpenStruct.new(success?: false, exitstatus: 1)
-    Open3.stub(:capture3, ["", "", fail]) do
+    Open3.stub(:capture3, [ "", "", fail ]) do
       get extensions_url
       assert_response :success
       assert_select "h2", text: /Pi CLI Not Available/
