@@ -146,4 +146,4 @@ Push to origin/main immediately. Then run the sync test (M2) and production veri
 - [ ] `bin/importmap audit` — 0 vulnerabilities
 - [ ] No ERB injection risks found (no `raw`, `html_safe`, `<%==` in user-data paths)
 - [ ] Every controller action has error handling (rescue block or global rescue_from)
-- [ ] All 14 routes resolve: `/`, `/up`, executions CRUD (8), pi_instances (2), pwa (2)
+- [ ] All 15 routes resolve: `/`, `/up`, executions CRUD (8), pi_instances (2), pwa (2), root (1)

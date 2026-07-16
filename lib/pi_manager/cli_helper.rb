@@ -3,6 +3,9 @@ require "timeout"
 
 module PiManager
   class CliHelper
+    # Statuses considered "active" — can be cancelled, shown as in-progress
+    ACTIVE_STATUSES = %w[running pending awaiting_input].freeze
+
     Result = Struct.new(:stdout, :stderr, :status, :success?, :id, :approved, :rejected, :reason, keyword_init: true)
 
     class Error < StandardError
@@ -134,6 +137,14 @@ module PiManager
 
     def logs(id)
       execute("logs", id.to_s)
+    end
+
+    # ── Project Executions ────────────────────────────────────────
+
+    def project_executions(project_name)
+      all = executions.select { |e| e[:project] == project_name }
+      active = all.select { |e| ACTIVE_STATUSES.include?(e[:status].to_s) }
+      { all: all, active: active }
     end
 
     # ── Projects ──────────────────────────────────────────────────

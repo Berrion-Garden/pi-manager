@@ -18,8 +18,9 @@ class PiInstancesController < ApplicationController
       render file: Rails.root.join("public/404.html"), status: :not_found
       return
     end
-    @executions = @cli_helper.executions.select { |e| e[:project] == @project[:name] }
-    @active_executions = @executions.select { |e| %w[running pending awaiting_input].include?(e[:status].to_s) }
+    result = @cli_helper.project_executions(@project[:name])
+    @executions = result[:all]
+    @active_executions = result[:active]
   rescue StandardError => e
     Rails.logger.error("Failed to load instance #{params[:id]}: #{e.message}")
     @instances = []

@@ -75,7 +75,7 @@
             </span>
           <% end %>
           <%= form_with url: reject_execution_path(@execution[:id]), method: :post, class: "flex items-center gap-2" do |f| %>
-            <%= f.text_field :reason, placeholder: "Rejection reason...", required: true, maxlength: 1000,
+            <%= f.text_field :reason, placeholder: "Rejection reason...", required: true, maxlength: 500,
                              class: "px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500/40 w-64" %>
             <%= f.submit "Reject",
                          class: "px-4 py-2 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-lg text-sm font-medium transition-colors cursor-pointer" %>

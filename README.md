@@ -83,7 +83,7 @@ pi-manager/
 ├── config/
 │   ├── environments/
 │   │   └── production.rb   # CSP, SSL, host validation, solid_cache, structured logging
-│   └── routes.rb           # 12 routes (HTML + JSON endpoints)
+│   └── routes.rb           # 15 routes (HTML + JSON endpoints)
 ├── public/
 │   ├── 404.html            # Dark-themed error pages (matching app design)
 │   ├── 422.html

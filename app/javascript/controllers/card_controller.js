@@ -1,18 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
+import { statusConfig } from './status_config'
 
 // Card Controller — handles approve/reject interactions on execution cards
 export default class extends Controller {
   static targets = ["approveBtn", "rejectForm", "reasonInput", "message"]
-
-  static statusConfig = {
-    running:        { dotClass: 'dot-running',    badgeClass: 'badge-running',    label: 'Running',        pulse: true  },
-    completed:      { dotClass: 'dot-completed',  badgeClass: 'badge-completed',  label: 'Completed',      pulse: false },
-    failed:         { dotClass: 'dot-failed',     badgeClass: 'badge-failed',     label: 'Failed',         pulse: false },
-    awaiting_input: { dotClass: 'dot-awaiting',   badgeClass: 'badge-awaiting',   label: 'Awaiting Input', pulse: false },
-    pending:        { dotClass: 'dot-pending',    badgeClass: 'badge-pending',    label: 'Pending',        pulse: false },
-    cancelled:      { dotClass: 'dot-cancelled',  badgeClass: 'badge-cancelled',  label: 'Cancelled',      pulse: false },
-    error:          { dotClass: 'dot-error',      badgeClass: 'badge-error',      label: 'Error',          pulse: false }
-  }
 
   connect() {
     // Ensure the reject form is hidden on connect
@@ -145,7 +136,7 @@ export default class extends Controller {
   }
 
   updateCardStatus(element, newStatus) {
-    const config = this.constructor.statusConfig[newStatus] || this.constructor.statusConfig.failed
+    const config = statusConfig[newStatus] || statusConfig.failed
 
     // Update data attributes
     element.dataset.cardStatusValue = newStatus

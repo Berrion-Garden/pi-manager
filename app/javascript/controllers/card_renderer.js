@@ -2,35 +2,9 @@
 // CSRF token: read once at module level (safe — DOM is ready by import time)
 const CSRF_TOKEN = document.querySelector('meta[name=csrf-token]')?.content || ''
 
+import { dotColors, badgeColors, labels } from './status_config'
+
 export default class CardRenderer {
-  // Pre-defined CSS class names for status dots (safelisted in application.css)
-  static dotColors = {
-    running: "dot-running",
-    completed: "dot-completed",
-    failed: "dot-failed",
-    awaiting_input: "dot-awaiting",
-    pending: "dot-pending",
-    cancelled: "dot-cancelled",
-    error: "dot-error"
-  }
-
-  // Pre-defined CSS class names for status badges (safelisted in application.css)
-  static badgeColors = {
-    running: "badge-running",
-    completed: "badge-completed",
-    failed: "badge-failed",
-    awaiting_input: "badge-awaiting",
-    pending: "badge-pending",
-    cancelled: "badge-cancelled",
-    error: "badge-error"
-  }
-
-  static labels = {
-    running: "Running", completed: "Completed", failed: "Failed",
-    awaiting_input: "Awaiting Input", pending: "Pending",
-    cancelled: "Cancelled", error: "Error"
-  }
-
   static buildCardHtml(exec) {
     const id = exec.id
     const status = exec.status || "unknown"
@@ -39,9 +13,9 @@ export default class CardRenderer {
     const elapsed = exec.elapsed_time || "—"
     const activeNode = exec.active_node || null
 
-    const dotColor = this.dotColors[status] || "dot-unknown"
-    const badgeColor = this.badgeColors[status] || "badge-unknown"
-    const label = this.labels[status] || status
+    const dotColor = dotColors[status] || "dot-unknown"
+    const badgeColor = badgeColors[status] || "badge-unknown"
+    const label = labels[status] || status
 
     const isRunning = status === "running"
     const isGate = status === "awaiting_input"

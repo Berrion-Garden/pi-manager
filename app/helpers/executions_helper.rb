@@ -1,4 +1,14 @@
 module ExecutionsHelper
+  # Filter chips for the status filter toolbar
+  FILTER_CHIPS = [
+    [ "all", "All" ],
+    [ "running", "Running" ],
+    [ "awaiting_input", "Gate" ],
+    [ "failed", "Failed" ],
+    [ "completed", "Done" ],
+    [ "cancelled", "Cancelled" ]
+  ].freeze
+
   # Status colors matching the design spec:
   # running = emerald, failed = red, awaiting_input = violet,
   # pending = amber, completed = emerald, cancelled = slate
@@ -54,6 +64,6 @@ module ExecutionsHelper
   end
 
   def can_cancel?(status)
-    %w[running pending awaiting_input].include?(status.to_s)
+    PiManager::CliHelper::ACTIVE_STATUSES.include?(status.to_s)
   end
 end

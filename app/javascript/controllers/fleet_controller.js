@@ -182,32 +182,85 @@ export default class extends Controller {
         setTimeout(() => this.closeGateManager(), 1500)
         return
       }
-      this.gateListTarget.innerHTML = gates.map(g => `
-        <div class="bg-slate-800/50 border border-slate-700 rounded-lg p-4" data-gate-id="${g.id}">
-          <div class="flex items-start justify-between mb-2">
-            <div>
-              <span class="font-mono text-xs text-slate-400">#${g.id}</span>
-              <span class="text-xs text-slate-500 ml-2">${g.project || "—"}</span>
-            </div>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-400 font-semibold uppercase tracking-wider">${g.command || "—"}</span>
-          </div>
-          <div class="flex items-center gap-2 mt-3">
-            <button type="button"
-                    data-action="click->fleet#approveGate"
-                    data-gate-id="${g.id}"
-                    class="px-3 py-1.5 rounded-md text-xs font-medium bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors">✅ Approve</button>
-            <div class="inline-flex items-center gap-2">
-              <input type="text" data-reason-input="${g.id}" placeholder="Reason..." required
-                     class="px-2 py-1.5 bg-slate-800 border border-slate-700 rounded text-xs text-slate-100 placeholder-slate-500 w-32">
-              <button type="button"
-                      data-action="click->fleet#rejectGate"
-                      data-gate-id="${g.id}"
-                      class="px-3 py-1.5 rounded-md text-xs font-medium bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors">✕ Reject</button>
-            </div>
-          </div>
-          <div class="mt-2 text-xs hidden" data-gate-error="${g.id}"></div>
-        </div>
-      `).join("")
+
+      // Build gate cards safely using DOM APIs — no innerHTML with user data
+      this.gateListTarget.innerHTML = ""
+
+      gates.forEach(g => {
+        const card = document.createElement("div")
+        card.className = "bg-slate-800/50 border border-slate-700 rounded-lg p-4"
+        card.dataset.gateId = g.id
+
+        // --- Top row: id + project | command badge ---
+        const topRow = document.createElement("div")
+        topRow.className = "flex items-start justify-between mb-2"
+
+        const leftDiv = document.createElement("div")
+
+        const idSpan = document.createElement("span")
+        idSpan.className = "font-mono text-xs text-slate-400"
+        idSpan.textContent = `#${g.id}`
+
+        const projectSpan = document.createElement("span")
+        projectSpan.className = "text-xs text-slate-500 ml-2"
+        projectSpan.textContent = g.project || "—"
+
+        leftDiv.appendChild(idSpan)
+        leftDiv.appendChild(projectSpan)
+
+        const commandBadge = document.createElement("span")
+        commandBadge.className = "text-xs px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-400 font-semibold uppercase tracking-wider"
+        commandBadge.textContent = g.command || "—"
+
+        topRow.appendChild(leftDiv)
+        topRow.appendChild(commandBadge)
+
+        // --- Actions row: Approve button, Reason input, Reject button ---
+        const actionsRow = document.createElement("div")
+        actionsRow.className = "flex items-center gap-2 mt-3"
+
+        const approveBtn = document.createElement("button")
+        approveBtn.type = "button"
+        approveBtn.dataset.gateId = g.id
+        approveBtn.className = "px-3 py-1.5 rounded-md text-xs font-medium bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors"
+        approveBtn.textContent = "✅ Approve"
+        approveBtn.addEventListener("click", (e) => this.approveGate(e))
+
+        const rightGroup = document.createElement("div")
+        rightGroup.className = "inline-flex items-center gap-2"
+
+        const reasonInput = document.createElement("input")
+        reasonInput.type = "text"
+        reasonInput.dataset.reasonInput = g.id
+        reasonInput.placeholder = "Reason..."
+        reasonInput.required = true
+        reasonInput.className = "px-2 py-1.5 bg-slate-800 border border-slate-700 rounded text-xs text-slate-100 placeholder-slate-500 w-32"
+
+        const rejectBtn = document.createElement("button")
+        rejectBtn.type = "button"
+        rejectBtn.dataset.gateId = g.id
+        rejectBtn.className = "px-3 py-1.5 rounded-md text-xs font-medium bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
+        rejectBtn.textContent = "✕ Reject"
+        rejectBtn.addEventListener("click", (e) => this.rejectGate(e))
+
+        rightGroup.appendChild(reasonInput)
+        rightGroup.appendChild(rejectBtn)
+
+        actionsRow.appendChild(approveBtn)
+        actionsRow.appendChild(rightGroup)
+
+        // --- Error div ---
+        const errorDiv = document.createElement("div")
+        errorDiv.className = "mt-2 text-xs hidden"
+        errorDiv.dataset.gateError = g.id
+
+        // --- Assemble card ---
+        card.appendChild(topRow)
+        card.appendChild(actionsRow)
+        card.appendChild(errorDiv)
+
+        this.gateListTarget.appendChild(card)
+      })
     } catch (e) {
       this.gateListTarget.innerHTML = `
         <div class="text-center py-8 text-red-400">

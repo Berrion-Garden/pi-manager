@@ -210,56 +210,67 @@ class ExecutionsHelperTest < ActionView::TestCase
   end
 
   # --- Cross-Reference Sync Test ---
-  # STATUS_DOT_CLASSES (executions_helper.rb), card_controller.js (statusConfig),
-  # and card_renderer.js (dotColors, badgeColors, labels) MUST stay in sync.
-  # Adding/removing a status from any one file without updating the others is a bug.
+  # STATUS_DOT_CLASSES (executions_helper.rb), status_config.js (statusConfig, dotColors, badgeColors, labels)
+  # MUST stay in sync. Adding/removing a status from any one file without updating the others is a bug.
   test "JS status mappings are in sync with Ruby helper" do
     ruby_keys = ExecutionsHelper::STATUS_DOT_CLASSES.keys.sort
 
     rails_root = Rails.root
 
-    card_controller_path = rails_root.join("app/javascript/controllers/card_controller.js")
-    card_renderer_path = rails_root.join("app/javascript/controllers/card_renderer.js")
+    status_config_path = rails_root.join("app/javascript/controllers/status_config.js")
 
-    status_config_keys = extract_js_object_keys(card_controller_path.to_s, "statusConfig")
-    dot_colors_keys = extract_js_object_keys(card_renderer_path.to_s, "dotColors")
-    badge_colors_keys = extract_js_object_keys(card_renderer_path.to_s, "badgeColors")
-    labels_keys = extract_js_object_keys(card_renderer_path.to_s, "labels")
+    status_config_keys = extract_js_object_keys(status_config_path.to_s, "statusConfig")
+    dot_colors_keys = extract_js_object_keys(status_config_path.to_s, "dotColors")
+    badge_colors_keys = extract_js_object_keys(status_config_path.to_s, "badgeColors")
+    labels_keys = extract_js_object_keys(status_config_path.to_s, "labels")
 
     # Ruby → JS: every Ruby status key must exist in every JS mapping
     assert_empty ruby_keys - status_config_keys,
-      "Ruby keys missing from card_controller.js statusConfig: #{ruby_keys - status_config_keys}"
+      "Ruby keys missing from status_config.js statusConfig: #{ruby_keys - status_config_keys}"
     assert_empty ruby_keys - dot_colors_keys,
-      "Ruby keys missing from card_renderer.js dotColors: #{ruby_keys - dot_colors_keys}"
+      "Ruby keys missing from status_config.js dotColors: #{ruby_keys - dot_colors_keys}"
     assert_empty ruby_keys - badge_colors_keys,
-      "Ruby keys missing from card_renderer.js badgeColors: #{ruby_keys - badge_colors_keys}"
+      "Ruby keys missing from status_config.js badgeColors: #{ruby_keys - badge_colors_keys}"
     assert_empty ruby_keys - labels_keys,
-      "Ruby keys missing from card_renderer.js labels: #{ruby_keys - labels_keys}"
+      "Ruby keys missing from status_config.js labels: #{ruby_keys - labels_keys}"
 
     # JS → Ruby: every JS key must exist in Ruby helper (symmetry)
     assert_empty status_config_keys - ruby_keys,
-      "card_controller.js statusConfig keys missing from Ruby helper: #{status_config_keys - ruby_keys}"
+      "status_config.js statusConfig keys missing from Ruby helper: #{status_config_keys - ruby_keys}"
     assert_empty dot_colors_keys - ruby_keys,
-      "card_renderer.js dotColors keys missing from Ruby helper: #{dot_colors_keys - ruby_keys}"
+      "status_config.js dotColors keys missing from Ruby helper: #{dot_colors_keys - ruby_keys}"
     assert_empty badge_colors_keys - ruby_keys,
-      "card_renderer.js badgeColors keys missing from Ruby helper: #{badge_colors_keys - ruby_keys}"
+      "status_config.js badgeColors keys missing from Ruby helper: #{badge_colors_keys - ruby_keys}"
     assert_empty labels_keys - ruby_keys,
-      "card_renderer.js labels keys missing from Ruby helper: #{labels_keys - ruby_keys}"
+      "status_config.js labels keys missing from Ruby helper: #{labels_keys - ruby_keys}"
   end
 
   private
 
-  # Extract symbol keys from a JS static object literal like:
+  # Extract symbol keys from a JS object literal like:
   #   static statusConfig = { running: { ... }, completed: { ... } }
-  # Reads the file, finds the `static #{object_name} = {` declaration, tracks
-  # brace depth to find the closing `}`, then scans for `word:` keys after
+  # or:
+  #   export const statusConfig = { running: { ... }, completed: { ... } }
+  # Reads the file, finds the declaration matching one of the supported patterns,
+  # tracks brace depth to find the closing `}`, then scans for `word:` keys after
   # removing inner brace blocks and string literals (to avoid false positives
   # from inner object keys like dotClass/badgeClass/label).
   def extract_js_object_keys(file_path, object_name)
     lines = File.readlines(file_path)
-    pattern = "static #{object_name}"
-    start_idx = lines.index { |l| l.include?(pattern) && l.include?("=") }
-    raise "Could not find #{pattern} in #{file_path}" unless start_idx
+
+    # Try `static #{object_name}` first, then `export const #{object_name}`
+    patterns = [ "static #{object_name}", "export const #{object_name}" ]
+    start_idx = nil
+    matched_pattern = nil
+    patterns.each do |pat|
+      idx = lines.index { |l| l.include?(pat) && l.include?("=") }
+      if idx
+        start_idx = idx
+        matched_pattern = pat
+        break
+      end
+    end
+    raise "Could not find #{object_name} (tried #{patterns.join(', ')}) in #{file_path}" unless start_idx
 
     keys = []
     depth = 0
