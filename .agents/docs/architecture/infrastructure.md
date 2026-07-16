@@ -52,14 +52,24 @@ SQLite is used only for infrastructure:
 2. `bin/thrust` — Thruster HTTP reverse proxy (asset caching/compression)
 3. `bin/rails server` — Puma application server
 
-### Development
+### ApplicationController Setup
 
-```bash
-# Standard Rails development
-bin/rails server
-
-# With Procfile (likely includes Tailwind watcher)
-bin/prod dev  # or per Procfile.dev
+```ruby
+class ApplicationController < ActionController::Base
+  allow_browser versions: :modern
+  
+  # Changes to the importmap will invalidate the etag for HTML responses
+  stale_when_importmap_changes
+  
+  # Only allow JSON sessions (protect_from_forgery with :null_session if JSON)
+  protect_from_forgery with: :null_session, if: -> { request.format.json? }
+  
+  # Global error handling safety net for unexpected errors
+  rescue_from StandardError do |e|
+    # → HTML: render public/500.html
+    # → JSON: 500 with { error: "Internal server error" }
+  end
+end
 ```
 
 ## Deployment
