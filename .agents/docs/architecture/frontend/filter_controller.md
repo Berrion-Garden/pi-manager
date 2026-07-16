@@ -42,4 +42,6 @@ Attached to the filter toolbar container in `index.html.erb`:
 
 ## Interaction with FleetController
 
-FleetController re-renders all cards on each poll cycle, which resets the DOM. The FilterController's state is maintained via `this.activeStatus`. FleetController checks for the active filter before rendering cards and applies filtering during the render cycle itself (in `fleet_controller.js`, lines 68-71), bypassing the FilterController's client-side filter during poll updates.
+FleetController re-renders all cards on each poll cycle, which resets the DOM and creates new card elements. The FilterController listens for the `cards:updated` custom event (dispatched by FleetController after each refresh and by CardController after in-place updates). On receiving this event, it re-applies the current filter state (stored in `this.activeStatus` and the search input value) to the newly rendered cards. This ensures filters persist across poll cycles without FleetController needing to know about the filter state.
+
+The FilterController stores its event handler as `this._onCardsUpdated` and properly removes it in `disconnect()` to prevent memory leaks.

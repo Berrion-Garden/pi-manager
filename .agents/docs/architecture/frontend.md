@@ -24,8 +24,7 @@ app/javascript/controllers/
 ├── filter_controller.js    # Client-side search + status filter chips
 ├── fleet_controller.js     # Dashboard: polling, stats, gate manager modal
 ├── index.js                # Controller registry (auto-import pattern)
-├── launch_controller.js    # New task form validation + submission
-└── hello_controller.js     # Default Rails stub (unused)
+└── launch_controller.js    # New task launch form validation + submission
 ```
 
 ## Controllers

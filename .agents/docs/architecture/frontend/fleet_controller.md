@@ -31,11 +31,15 @@ Attached to the `<div>` wrapping the entire page in `index.html.erb`:
 
 ## Polling Behavior
 
-1. On `connect()`, calls `refresh()` immediately, then starts polling.
+1. On `connect()`, renders skeleton placeholder cards via `showSkeletons()`, then calls `refresh()` immediately, then starts polling.
 2. `_poll()` schedules the next `refresh()` via `setTimeout`.
 3. On fetch failure, increment `_consecutiveFailures` and apply exponential backoff: `baseInterval * 2^failures`, capped at 60 seconds.
 4. On success, reset `_consecutiveFailures` to 0 and resume base interval.
-5. On `disconnect()`, clear the poll timer.
+5. On `disconnect()`, clear the poll timer and remove any Escape keydown listener.
+
+### Skeleton Placeholders
+
+`showSkeletons()` renders 6 placeholder card divs with pulsing animation before the first data fetch completes. These are naturally replaced by real cards when `refresh()` sets `grid.innerHTML` — no explicit removal needed. Respects `prefers-reduced-motion` via CSS.
 
 ## Refresh Cycle
 
@@ -49,4 +53,22 @@ Attached to the `<div>` wrapping the entire page in `index.html.erb`:
 
 ## Gate Manager Modal
 
-The modal lists all `awaiting_input` executions with inline approve/reject forms. CSRF token is read once at module level. The `loadGates()` method fetches fresh data and renders gate cards with template string interpolation — **note:** this interpolation uses execution ID, project, and command from the CLI response (same data source as CardRenderer, but rendered via template string in the modal).
+The modal lists all `awaiting_input` executions with inline approve/reject actions. The `loadGates()` method fetches fresh data from the polling URL and renders gate items using template literal HTML.
+
+### Gate Actions (AJAX)
+
+- **`approveGate(event)`** — POST to `/executions/{id}/approve` via fetch. On success, calls `removeGateElement()` to remove the gate DOM element, decrement the gate count badge, and dispatch `cards:updated`.
+- **`rejectGate(event)`** — POST to `/executions/{id}/reject` with reason from a nearby input, using `application/x-www-form-urlencoded` content type. On success, same cleanup as approve.
+- Both show inline error messages on failure and re-enable the button.
+
+### Gate Cleanup
+
+- **`removeGateElement(gateId)`** — Removes the gate DOM element, decrements the gate count badge, and if no gates remain, shows "No open gates" message and auto-closes the modal after 1.5 seconds.
+
+### Keyboard Support
+
+- Escape key closes the modal. Handler is stored as `this._escapeHandler` and properly cleaned up in both `disconnect()` and `closeGateManager()` to prevent persistent listeners.
+
+### Note on XSS
+
+The gate modal template uses string interpolation for `${g.id}`, `${g.project}`, and `${g.command}` from CLI data. This differs from the XSS-safe CardRenderer approach. These values are considered low-risk (numeric IDs and short project/command names), but should be evaluated for XSS-hardening if CLI output trust boundaries change.

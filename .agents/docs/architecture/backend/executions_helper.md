@@ -7,21 +7,23 @@ View helper providing status color mappings and label formatting for execution s
 ## Constants
 
 | Constant | Purpose | Example |
-|----------|---------|---------|
-| `STATUS_DOT_CLASSES` | Tailwind bg-color for status dots | `"running" => "bg-emerald-500"` |
-| `STATUS_BADGE_CLASSES` | Tailwind classes for status badges | `"running" => "bg-emerald-500/10 text-emerald-400"` |
+|----------|---------|--------|
+| `STATUS_DOT_CLASSES` | Semantic CSS class for status dots | `"running" => "dot-running"` |
+| `STATUS_BADGE_CLASSES` | Semantic CSS class for status badges | `"running" => "badge-running"` |
 | `STATUS_LABELS` | Human-readable status labels | `"awaiting_input" => "Awaiting Input"` |
+
+All semantic classes (`dot-*`, `badge-*`) are defined in the CSS safelist in `application.css` with raw hex color values (Tailwind v4 JIT compiler cannot detect dynamic class names).
 
 ## Methods
 
 | Method | Description |
 |--------|-------------|
-| `status_dot_class(status)` | Returns Tailwind class for status dot, defaults to `"bg-gray-500"` |
-| `status_badge_class(status)` | Returns Tailwind classes for status badge |
+| `status_dot_class(status)` | Returns semantic dot class for status, defaults to `"dot-unknown"` |
+| `status_badge_class(status)` | Returns semantic badge class for status, defaults to `"badge-unknown"` |
 | `status_label(status)` | Returns human-readable label, falls back to `status.to_s.humanize` |
 | `running?(status)` | Returns true if status is `"running"` |
 | `awaiting_input?(status)` | Returns true if status is `"awaiting_input"` |
-| `can_cancel?(status)` | Returns true if status is `"running"` or `"pending"` |
+| `can_cancel?(status)` | Returns true if status is `"running"`, `"pending"`, or `"awaiting_input"` |
 
 ## Note
 

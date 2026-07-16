@@ -28,32 +28,9 @@
 - Test Results: PASS (same test run as M3 — combined implementation)
 - Commit: c212355
 
----
-
-## Review Findings — Code Audit
-
-The following bugs were identified in the committed code (c212355). Some fixes exist as unstaged changes.
-
-### Critical
-1. **Cancel button visibility inverted** — `_execution_card.html.erb:101` uses `'hidden' if awaiting_input?` (hides only for awaiting_input, visible for completed/failed/cancelled). Fix (`'hidden' unless can_cancel?`) exists as unstaged change — commit it.
-
-### Major
-2. **rejectGate sends JSON, Rails expects form params** — `fleet_controller.js:278-280` sends `Content-Type: application/json` with `JSON.stringify({ reason })`, but `executions_controller.rb:62` reads `params[:reason]`. Reason is `nil` on the server. Align to use `URLSearchParams` + `application/x-www-form-urlencoded` matching `card_controller.js:89`.
-
-3. **card#reject silent return on blank reason** — `card_controller.js:76` returns silently with no user feedback when reason is blank. Fleet controller's `rejectGate()` shows "Reason is required" — add `showMessage()` call.
-
-4. **filter_controller.js memory leak** — `filter_controller.js:12` connects anonymous arrow function to `cards:updated` event on document, but no `disconnect()` removes it. Store handler as `this._onCardsUpdated` and remove in `disconnect()`.
-
-5. **Escape handler persists after modal close** — `fleet_controller.js:144` `closeGateManager()` hides the modal but does not remove the Escape keydown listener. Add `document.removeEventListener("keydown", this._escapeHandler)` inside `closeGateManager()`.
-
-### Minor
-6. **Status mapping duplication** — status→dot/badge/label mappings duplicated in `executions_helper.rb`, `card_controller.js:statusConfig`, and `card_renderer.js:dotColors/badgeColors/labels`.
-
----
-
-## Milestone 5: Review Remediation
-- Status: PENDING
-- Attempt: 0
-- Summary: Fix all 5 Critical/Major bugs identified in code audit.
-- Test Results: N/A
-- Commit: N/A
+## Milestone 5: Review Remediation — 5 Audit Bug Fixes
+- Status: COMPLETE
+- Attempt: 1
+- Summary: Fixed all 5 Critical/Major bugs from code audit: (1) Cancel button visibility — changed to `'hidden' unless can_cancel?` in _execution_card.html.erb, (2) rejectGate content-type — switched from `application/json` + `JSON.stringify` to `application/x-www-form-urlencoded` + `URLSearchParams` matching card_controller pattern, (3) card#reject blank reason — added `showMessage("Reason is required")` before silent return, (4) filter_controller memory leak — stored handler as `this._onCardsUpdated` and added `disconnect()` to remove the `cards:updated` listener, (5) Escape handler persistence — added `removeEventListener` in `closeGateManager()`.
+- Test Results: PASS — 156 total tests (112 backend + 44 system), 0 failures. RuboCop: 37 files, 0 offenses.
+- Commit: 8cc88e9

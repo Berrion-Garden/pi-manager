@@ -54,11 +54,43 @@ Both are represented as plain Ruby hashes — no models or validations. Status v
 
 ## Deviations from Plan
 
-The project plan (`2026-07-15-execute-following-hardening-cleanup`) described three milestones plus remediation. All completed successfully on first attempt:
+This section documents deviations across all project phases between the original requirements and what was ultimately built.
 
-- **M1 (Dead Code Removal):** Completed. Removed `format_timestamp` helper, `doctor` CLI method, redundant `_method` inputs, and associated tests.
-- **M2 (CardRenderer XSS + CSS Safelist):** Completed. Rewrote `card_renderer.js` with XSS-safe patterns and added CSS safelist for dynamic status classes.
-- **M3 (CLI Caching + Controller Fix + Route Docs):** Completed. Added Rails.cache wrapping with `cli_path`-discriminated keys, simplified controller comparison, documented JSON status route.
-- **M4 (Remediation):** Completed. Fixed 1 Critical (zero cache test coverage) + 3 Major findings (XSS gap in status/label interpolation, missing `cli_path` in cache keys, cached empty arrays masking transient errors). Added 7 cache tests + 4 cancel/launch tests.
+### Core Infrastructure Phase (`2026-07-15-milestone-core-infrastructure-pi`)
 
-**No features were skipped or deferred.** All planned work was implemented as described in the milestones.
+- **M1 (Frontend Bootstrap):** Required 2 attempts — initial attempt had CSS stylesheet issues and missing root route. Resolved in remediation commit.
+- **M2 (Backend Infrastructure):** Completed on first attempt.
+- **Remediation:** Required 2 attempts. Key changes: `OpenStruct` replaced with `Struct` Result type, 30s timeout added to `execute()`, `ExecutionStatsService` extracted from helper, duplicate routes removed.
+
+### Controllers Phase (`2026-07-15-milestone-controllers-pi-manager`)
+
+- All milestones (Fixes/ErrorHandling, Controllers, Views+Stimulus, Tests, Final Polish) completed on first attempt.
+- **Deviation:** The `error_handling.rb` concern was later deleted entirely (during gap-filling phase) in favor of explicit per-action `rescue` blocks.
+
+### Gap-Filling Phase (`2026-07-15-fill-following-gaps-pi`)
+
+- **M1 (Health Indicator, FR-1):** Implemented as a health dot on the dashboard header — green on success, red + pulse on fetch failure. Matches requirements.
+- **M2 (Instance Detail, FR-9):** Implemented with matching by both `:name` and `:id`. Added Active Execution panel with cancel/view-logs actions.
+- **M3 (Cancel via Stimulus, FR-10):** Cancel moved from form-based (`button_to`) to Stimulus `data-action` buttons. `card_controller.js` created as a new Stimulus controller.
+- **M4 (Launch Form):** Added `data-directory` attributes to instance select options for passing working directory.
+- **M5-M7 (Remediation):** `error_handling.rb` concern deleted entirely; `GATE_STATUSES` updated to real CLI values; `CardRenderer` extracted from `fleet_controller.js` into its own module.
+- **Deviation:** `ERROR_STATUSES` in `ExecutionStatsService` includes `"rejected"` status which is not a real CLI status value — the service gracefully handles unknown statuses by returning a count of 0 for them.
+
+### Hardening Phase (`2026-07-15-execute-following-hardening-cleanup`)
+
+- **M1 (Dead Code Removal):** Removed `format_timestamp` helper, `doctor` CLI method, redundant `_method` inputs, and associated tests.
+- **M2 (CardRenderer XSS + CSS Safelist):** Rewrote `card_renderer.js` with XSS-safe patterns (`textContent`, `.dataset`). Added 110-line CSS safelist for status dots and badges in `application.css`.
+- **M3 (CLI Caching):** Added `Rails.cache` wrapping with `cli_path`-discriminated keys (3s TTL for executions, 10s for projects).
+- **M4 (Remediation):** Fixed 1 Critical + 3 Major findings. Added 7 cache tests + 4 cancel/launch tests. CLI failures no longer cache (prevents stale empty arrays).
+
+### UX Polish Phase (`2026-07-15-pi-manager-ux-polish`)
+
+- **M1 (Template Cleanup):** Removed `hello_controller.js`, deleted Hello World greeting, fixed "New Task" nav link to `scrollToLaunch`.
+- **M2 (Fleet Controller):** Added Escape key handler for gate modal; converted gate modal approve/reject to fetch-based AJAX (no full page reload); added `removeGateElement()` helper.
+- **M3 (Card Controller In-Place Updates):** Replaced all `window.location.reload()` calls with `updateCardStatus()` and `updateCardActions()` in-place DOM updates. Fixed ERB/JS class mismatch — ERB cards now use `dot-*`/`badge-*` semantic classes matching CardRenderer.
+- **M4 (CSS Polish):** Card actions always visible (`opacity: 1`); hover lift gated behind `@media (hover: hover)`; skeleton card placeholders added for initial load.
+- **M5 (Review Remediation):** Fixed 5 bugs: cancel button visibility (uses `can_cancel?` helper), rejectGate content-type (switched to `application/x-www-form-urlencoded`), card#reject blank reason validation, filter_controller memory leak (added `disconnect()`), Escape handler persistence (added `removeEventListener` in `closeGateManager()`).
+
+### Features Skipped or Deferred
+
+- **No features were skipped or deferred.** All functional requirements (FR-1 through FR-10) from the original requirements document were implemented.
