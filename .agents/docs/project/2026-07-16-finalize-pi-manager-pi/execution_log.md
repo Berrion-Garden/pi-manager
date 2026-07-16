@@ -1,11 +1,11 @@
 # Execution Log: 2026-07-16-finalize-pi-manager-pi
 
 ## Milestone 1: Fix unit and integration tests
-- Status: IN_PROGRESS
+- Status: COMPLETE
 - Attempt: 1
-- Summary: Pending — initial emission
-- Test Results: N/A
-- Commit: N/A
+- Summary: All 19 tests pass (8 CliHelper + 11 controller). Fixed stub isolation issues in test_helper.rb and added failure-mode test coverage.
+- Test Results: PASS — 19 runs, 65 assertions, 0 failures, 0 errors, 0 skips
+- Commit: ed16bcf
 
 ## Milestone 2: Verify system tests pass
 - Status: PENDING
