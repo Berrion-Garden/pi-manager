@@ -138,7 +138,7 @@ module PiManager
       OUTPUT
 
       ok = OpenStruct.new(success?: true, exitstatus: 0)
-      Open3.stub(:capture3, [sample_output, "", ok]) do
+      Open3.stub(:capture3, [ sample_output, "", ok ]) do
         result = CliHelper.new(cache: @cache).config
         assert_equal "openai", result["provider"]
         assert_equal "gpt-4", result["model"]
@@ -150,7 +150,7 @@ module PiManager
       fail = OpenStruct.new(success?: false, exitstatus: 1)
       json_content = '{"provider":"anthropic","model":"claude-3"}'
 
-      Open3.stub(:capture3, ["", "command not found", fail]) do
+      Open3.stub(:capture3, [ "", "command not found", fail ]) do
         File.stub(:read, json_content) do
           result = CliHelper.new(cache: @cache).config
           assert_equal "anthropic", result["provider"]
@@ -162,7 +162,7 @@ module PiManager
     test "config returns empty hash when cli and file are unavailable" do
       fail = OpenStruct.new(success?: false, exitstatus: 1)
 
-      Open3.stub(:capture3, ["", "command not found", fail]) do
+      Open3.stub(:capture3, [ "", "command not found", fail ]) do
         File.stub(:read, ->(*) { raise Errno::ENOENT }) do
           result = CliHelper.new(cache: @cache).config
           assert_equal({}, result)
@@ -172,14 +172,14 @@ module PiManager
 
     test "cli_available? returns true when pi is on PATH" do
       ok = OpenStruct.new(success?: true, exitstatus: 0)
-      Open3.stub(:capture3, ["/usr/bin/pi", "", ok]) do
+      Open3.stub(:capture3, [ "/usr/bin/pi", "", ok ]) do
         assert PiManager::CliHelper.new(cache: @cache).cli_available?
       end
     end
 
     test "cli_available? returns false when pi is not on PATH" do
       fail = OpenStruct.new(success?: false, exitstatus: 1)
-      Open3.stub(:capture3, ["", "pi not found", fail]) do
+      Open3.stub(:capture3, [ "", "pi not found", fail ]) do
         refute PiManager::CliHelper.new(cache: @cache).cli_available?
       end
     end
@@ -202,7 +202,7 @@ module PiManager
       sample = "User packages:\n  valid-pkg\n    /path\n  \n  \nBAD LINE WITH NO STRUCTURE\n    orphaned path\n"
       ok = OpenStruct.new(success?: true, exitstatus: 0)
       # Should not crash, should return partial results for valid entries
-      Open3.stub(:capture3, [sample, "", ok]) do
+      Open3.stub(:capture3, [ sample, "", ok ]) do
         result = PiManager::CliHelper.new(cache: @cache).extensions
         assert result.is_a?(Array)
         assert result.any? { |e| e[:name] == "valid-pkg" }
