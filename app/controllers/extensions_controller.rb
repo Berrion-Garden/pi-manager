@@ -5,6 +5,7 @@ class ExtensionsController < ApplicationController
     @extensions = cli.extensions
     @pi_version = cli.version
     @stats = cli.extension_stats
+    @config = cli.config
   end
 
   def show

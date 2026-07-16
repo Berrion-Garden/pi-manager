@@ -131,4 +131,22 @@ class ExtensionsFlowTest < ApplicationSystemTestCase
       assert_text "Extension 'npm:nonexistent' not found"
     end
   end
+
+  test "dashboard shows config panel" do
+    config_data = { "provider" => "openai", "model" => "gpt-4" }
+
+    cli_instance = PiManager::CliHelper.new
+    cli_instance.stub(:config, config_data) do
+      PiManager::CliHelper.stub(:new, cli_instance) do
+        Open3.stub(:capture3, [ @sample_list, "", @ok ]) do
+          visit extensions_url
+
+          assert_selector "details"
+          assert_text "Configuration"
+          assert_text "openai"
+          assert_text "gpt-4"
+        end
+      end
+    end
+  end
 end

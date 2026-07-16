@@ -54,6 +54,22 @@ module PiManager
       "unknown"
     end
 
+    # Returns a hash of pi configuration parsed from `pi config` output.
+    # Falls back to reading ~/.pi/agent/settings.json if the CLI command fails.
+    # Caches with 30s TTL. Returns empty hash if both sources are unavailable.
+    def config
+      cache_key = "cli/config"
+      cached = @cache.read(cache_key)
+      return cached if cached
+
+      result = parse_config_output(execute("config"))
+      @cache.write(cache_key, result, expires_in: 30.seconds)
+      result
+    rescue StandardError => e
+      Rails.logger.error("[CliHelper] config failed: #{e.message}")
+      read_config_file
+    end
+
     # Returns a hash of extension statistics: total, user_count, system_count, by_type
     def extension_stats
       ext_list = extensions
@@ -75,6 +91,31 @@ module PiManager
     end
 
     private
+
+    def parse_config_output(output)
+      result = {}
+      output.each_line do |line|
+        line = line.strip
+        next if line.empty?
+
+        if line.include?(": ")
+          key, value = line.split(": ", 2)
+          result[key.strip] = value.strip
+        elsif line.include?("=")
+          key, value = line.split("=", 2)
+          result[key.strip] = value.strip
+        end
+      end
+      result
+    end
+
+    def read_config_file
+      path = File.expand_path("~/.pi/agent/settings.json")
+      JSON.parse(File.read(path))
+    rescue StandardError => e
+      Rails.logger.warn("[CliHelper] config file fallback failed: #{e.message}")
+      {}
+    end
 
     def execute(*args)
       cmd = [ @cli_path, *args ]

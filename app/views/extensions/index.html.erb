@@ -52,6 +52,33 @@
   <% end %>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <%# Config Panel %>
+    <% if @config.present? %>
+      <div class="mb-6 p-4 rounded-xl bg-slate-900/50 border border-slate-800">
+        <details class="group">
+          <summary class="flex items-center gap-2 cursor-pointer text-sm font-medium text-slate-300 hover:text-white transition-colors list-none [&::-webkit-details-marker]:hidden">
+            <svg class="w-4 h-4 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+            Configuration
+            <span class="text-xs font-normal text-slate-500">(click to expand)</span>
+          </summary>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <% @config.each do |key, value| %>
+              <div class="flex flex-col gap-1">
+                <span class="text-xs text-slate-500 uppercase tracking-wider"><%= key.to_s.humanize %></span>
+                <span class="font-mono text-sm text-slate-100"><%= value %></span>
+              </div>
+            <% end %>
+          </div>
+        </details>
+      </div>
+    <% else %>
+      <div class="mb-6 p-4 rounded-xl bg-slate-900/50 border border-slate-800">
+        <p class="text-sm text-slate-500">Configuration unavailable</p>
+      </div>
+    <% end %>
+
     <%# Flash Messages %>
     <div data-extensions-target="flashes">
       <% if flash[:notice] %>

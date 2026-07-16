@@ -54,6 +54,41 @@ class ExtensionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "index shows config panel with values" do
+    config_data = { "provider" => "openai", "model" => "gpt-4", "temperature" => "0.7" }
+
+    cli_instance = PiManager::CliHelper.new
+    cli_instance.stub(:config, config_data) do
+      PiManager::CliHelper.stub(:new, cli_instance) do
+        Open3.stub(:capture3, [ @sample_list, "", @ok ]) do
+          get extensions_url
+          assert_response :success
+          assert_select "details" do
+            assert_select "summary", text: /Configuration/
+          end
+          assert_select "span.font-mono", text: "openai"
+          assert_select "span.font-mono", text: "gpt-4"
+          assert_select "span.font-mono", text: "0.7"
+        end
+      end
+    end
+  end
+
+  test "index shows configuration unavailable when config is empty" do
+    config_data = {}
+
+    cli_instance = PiManager::CliHelper.new
+    cli_instance.stub(:config, config_data) do
+      PiManager::CliHelper.stub(:new, cli_instance) do
+        Open3.stub(:capture3, [ @sample_list, "", @ok ]) do
+          get extensions_url
+          assert_response :success
+          assert_select "p", text: "Configuration unavailable"
+        end
+      end
+    end
+  end
+
   test "show displays extension detail" do
     Open3.stub(:capture3, [ @sample_list, "", @ok ]) do
       get extension_url("npm:test-pkg")

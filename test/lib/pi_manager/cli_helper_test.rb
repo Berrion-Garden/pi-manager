@@ -130,6 +130,46 @@ module PiManager
       end
     end
 
+    test "config parses pi config output" do
+      sample_output = <<~OUTPUT
+        provider: openai
+        model: gpt-4
+        temperature: 0.7
+      OUTPUT
+
+      ok = OpenStruct.new(success?: true, exitstatus: 0)
+      Open3.stub(:capture3, [sample_output, "", ok]) do
+        result = CliHelper.new(cache: @cache).config
+        assert_equal "openai", result["provider"]
+        assert_equal "gpt-4", result["model"]
+        assert_equal "0.7", result["temperature"]
+      end
+    end
+
+    test "config falls back to settings file when cli fails" do
+      fail = OpenStruct.new(success?: false, exitstatus: 1)
+      json_content = '{"provider":"anthropic","model":"claude-3"}'
+
+      Open3.stub(:capture3, ["", "command not found", fail]) do
+        File.stub(:read, json_content) do
+          result = CliHelper.new(cache: @cache).config
+          assert_equal "anthropic", result["provider"]
+          assert_equal "claude-3", result["model"]
+        end
+      end
+    end
+
+    test "config returns empty hash when cli and file are unavailable" do
+      fail = OpenStruct.new(success?: false, exitstatus: 1)
+
+      Open3.stub(:capture3, ["", "command not found", fail]) do
+        File.stub(:read, ->(*) { raise Errno::ENOENT }) do
+          result = CliHelper.new(cache: @cache).config
+          assert_equal({}, result)
+        end
+      end
+    end
+
     test "caches extension list" do
       cache = ActiveSupport::Cache::MemoryStore.new
       output = "User packages:\n  npm:test\n    /path\n"
