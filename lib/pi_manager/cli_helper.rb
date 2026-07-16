@@ -40,6 +40,31 @@ module PiManager
       execute("remove", source)
     end
 
+    # Returns the pi CLI version string
+    def version
+      cache_key = "cli/version"
+      cached = @cache.read(cache_key)
+      return cached if cached
+
+      result = execute("--version").strip
+      @cache.write(cache_key, result, expires_in: 60.seconds)
+      result
+    rescue StandardError => e
+      Rails.logger.error("[CliHelper] version failed: #{e.message}")
+      "unknown"
+    end
+
+    # Returns a hash of extension statistics: total, user_count, system_count, by_type
+    def extension_stats
+      ext_list = extensions
+      {
+        total: ext_list.size,
+        user_count: ext_list.count { |e| e[:source] == "user" },
+        system_count: ext_list.count { |e| e[:source] == "system" },
+        by_type: ext_list.group_by { |e| e[:type] }.transform_values(&:size)
+      }
+    end
+
     # Update pi or an extension
     def update(target = nil)
       if target

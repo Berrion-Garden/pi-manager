@@ -4,6 +4,7 @@
 - **Status:** COMPLETE
 - **Attempt:** 1
 - **Summary:** Full audit passed. Zero bob_26 references in source code, all 29 tests passing (87 assertions, 0 failures), RuboCop clean (27 files, 0 offenses), Brakeman clean (0 warnings), all routes returning valid HTTP responses, stimulus controllers loading correctly. One soft gap: pi CLI not present on PATH, so live `pi list` output format could not be compared against the parser — parser verified via existing test suite instead.
+- **Commit:** 56fd9a3
 
 ### Test Results
 - `bin/rails test`: **PASS** — 19 runs, 65 assertions, 0 failures, 0 errors, 0 skips
@@ -47,6 +48,3 @@
 ### Soft Gaps
 1. **pi CLI not available**: Live `pi list` format verification not possible. Parser is well-tested (6 unit tests for CliHelper) and matches the documented `pi list` output format.
 2. **No pi CLI in environment**: Expected for a CI/dev environment. M5 addresses `cli_available?` check and graceful error state.
-
-### Commit
-- Not applicable (audit only — no code changes)

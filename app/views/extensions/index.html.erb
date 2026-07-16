@@ -6,6 +6,7 @@
         <div class="flex items-center gap-3">
           <h1 class="text-xl font-bold tracking-tight text-white">π Manager</h1>
           <span class="text-xs text-slate-500 font-mono">Pi CLI Dashboard</span>
+          <span class="ml-2 px-2 py-0.5 text-xs font-mono bg-emerald-900/40 text-emerald-400 rounded-full"><%= @pi_version %></span>
         </div>
         <div class="flex items-center gap-4">
           <span class="text-sm text-slate-400">
@@ -22,6 +23,33 @@
       </div>
     </div>
   </header>
+
+  <% if @stats && @stats[:total] > 0 %>
+    <div class="border-b border-slate-800 bg-slate-900/30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+        <div class="flex items-center gap-6 text-sm">
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400">Extensions:</span>
+            <span class="font-semibold text-white"><%= @stats[:total] %></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400">User:</span>
+            <span class="font-semibold text-emerald-400"><%= @stats[:user_count] %></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400">System:</span>
+            <span class="font-semibold text-blue-400"><%= @stats[:system_count] %></span>
+          </div>
+          <% @stats[:by_type].each do |type, count| %>
+            <div class="flex items-center gap-2">
+              <span class="text-slate-400"><%= type.capitalize %>:</span>
+              <span class="font-semibold text-purple-400"><%= count %></span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <%# Flash Messages %>

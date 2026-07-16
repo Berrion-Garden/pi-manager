@@ -9,6 +9,7 @@ class ExtensionsFlowTest < ApplicationSystemTestCase
       User packages:
         npm:test-pkg
           /home/user/.pi/test
+      System packages:
         npm:core
           /usr/lib/pi/core
     OUTPUT
@@ -21,6 +22,19 @@ class ExtensionsFlowTest < ApplicationSystemTestCase
 
       assert_selector "div.bg-slate-950"
       assert_text "π Manager"
+    end
+  end
+
+  test "dashboard shows version and stats" do
+    Open3.stub(:capture3, [ @sample_list, "", @ok ]) do
+      visit extensions_url
+
+      # Version badge present (will show parsed output since both calls are stubbed with same data)
+      assert_selector "span.rounded-full"
+      # Stats bar shows counts
+      assert_text "Extensions:"
+      assert_text "User:"
+      assert_text "System:"
     end
   end
 

@@ -83,6 +83,53 @@ module PiManager
       end
     end
 
+    test "version returns version string" do
+      ok = OpenStruct.new(success?: true, exitstatus: 0)
+      Open3.stub(:capture3, [ "pi version 2.1.0\n", "", ok ]) do
+        result = PiManager::CliHelper.new(cache: @cache).version
+        assert_equal "pi version 2.1.0", result
+      end
+    end
+
+    test "version returns unknown on failure" do
+      fail = OpenStruct.new(success?: false, exitstatus: 1)
+      Open3.stub(:capture3, [ "", "command not found", fail ]) do
+        assert_equal "unknown", PiManager::CliHelper.new(cache: @cache).version
+      end
+    end
+
+    test "extension_stats returns correct counts" do
+      sample = <<~OUTPUT
+        User packages:
+          npm:test-pkg
+            /path
+          npm:core
+            /path
+        System packages:
+          npm:system-lib
+            /usr/lib
+      OUTPUT
+      ok = OpenStruct.new(success?: true, exitstatus: 0)
+      Open3.stub(:capture3, [ sample, "", ok ]) do
+        stats = PiManager::CliHelper.new(cache: @cache).extension_stats
+        assert_equal 3, stats[:total]
+        assert_equal 2, stats[:user_count]
+        assert_equal 1, stats[:system_count]
+        assert_equal 3, stats[:by_type]["npm"]
+      end
+    end
+
+    test "extension_stats returns zeros for empty list" do
+      ok = OpenStruct.new(success?: true, exitstatus: 0)
+      Open3.stub(:capture3, [ "", "", ok ]) do
+        stats = PiManager::CliHelper.new(cache: @cache).extension_stats
+        assert_equal 0, stats[:total]
+        assert_equal 0, stats[:user_count]
+        assert_equal 0, stats[:system_count]
+        assert_equal({}, stats[:by_type])
+      end
+    end
+
     test "caches extension list" do
       cache = ActiveSupport::Cache::MemoryStore.new
       output = "User packages:\n  npm:test\n    /path\n"

@@ -3,6 +3,8 @@
 class ExtensionsController < ApplicationController
   def index
     @extensions = cli.extensions
+    @pi_version = cli.version
+    @stats = cli.extension_stats
   end
 
   def show

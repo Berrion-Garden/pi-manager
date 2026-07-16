@@ -11,6 +11,7 @@ class ExtensionsControllerTest < ActionDispatch::IntegrationTest
       User packages:
         npm:test-pkg
           /home/user/.pi/test
+      System packages:
         npm:core
           /usr/lib/pi/core
     OUTPUT
@@ -32,6 +33,24 @@ class ExtensionsControllerTest < ActionDispatch::IntegrationTest
       get extensions_url
       assert_response :success
       assert_select "p", text: "No extensions installed"
+    end
+  end
+
+  test "index shows version badge" do
+    Open3.stub(:capture3, [ @sample_list, "", @ok ]) do
+      get extensions_url
+      assert_response :success
+      assert_select "span.rounded-full", text: /.+/  # version badge present
+    end
+  end
+
+  test "index shows stats bar with counts" do
+    Open3.stub(:capture3, [ @sample_list, "", @ok ]) do
+      get extensions_url
+      assert_response :success
+      # Sample data has 2 extensions: npm:test-pkg (user), npm:core (system)
+      assert_select "span", text: "2"  # total
+      assert_select "span", text: "1", minimum: 1  # user_count or system_count
     end
   end
 
