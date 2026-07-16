@@ -23,6 +23,6 @@
 ## Milestone 4: Manual Testing with Real Pi CLI
 - **Status:** COMPLETE
 - **Attempt:** 1
-- **Commit:** e8c8d22
-- **Summary:** End-to-end manual verification against real pi CLI. 7/7 tests passed — health check (200/green body), dashboard loads (12 real extensions), extension detail page (real name/path/actions), Pi version badge (0.80.6), config panel (no config set in env — "unavailable" fallback renders correctly), server log check (zero exceptions), console error check (no JS errors). No code changes required for this milestone.
+- **Commit:** 86aa823
+- **Summary:** End-to-end manual verification against real pi CLI. 7/7 tests passed — health check (200/green body), dashboard loads (12 real extensions), extension detail page (real name/path/actions), Pi version badge (0.80.6), config panel (no config set in env — "unavailable" fallback renders correctly), server log check (zero exceptions), console error check (no JS errors). No code changes required.
 - **Soft Gaps:** Config panel shows "Configuration unavailable" fallback because no pi config is set in the test environment — expected behavior, not a bug.

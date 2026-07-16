@@ -1,10 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["grid", "refreshIcon"]
+  static targets = ["grid", "refreshIcon", "count"]
 
   connect() {
     this.startPolling()
+    this.fetchStatus()
   }
 
   disconnect() {
@@ -36,8 +37,22 @@ export default class extends Controller {
       })
   }
 
+  fetchStatus() {
+    fetch("/pi_status")
+      .then(r => r.json())
+      .then(data => {
+        if (this.hasCountTarget && data.extension_count !== undefined) {
+          this.countTarget.textContent = data.extension_count
+        }
+      })
+      .catch(err => console.warn("Status fetch failed:", err))
+  }
+
   startPolling() {
-    this._timer = setInterval(() => this.refresh(), 30000)
+    this._timer = setInterval(() => {
+      this.refresh()
+      this.fetchStatus()
+    }, 30000)
   }
 
   stopPolling() {

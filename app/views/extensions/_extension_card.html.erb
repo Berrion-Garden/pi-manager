@@ -26,12 +26,13 @@
       <%= button_to extension_path(ext[:name]),
             method: :delete,
             class: "flex-1 px-3 py-1.5 text-xs font-medium text-red-400 bg-red-950/30 border border-red-900/50 rounded-lg hover:bg-red-900/40 hover:border-red-700/50 transition-colors disabled:opacity-50",
-            form: { data: { turbo_confirm: "Remove #{ext[:name]}?" } } do %>
+            form: { data: { turbo_confirm: "Remove #{ext[:name]}?", turbo_submits_with: "Removing..." } } do %>
         Remove
       <% end %>
       <%= button_to update_extension_extension_path(ext[:name]),
             method: :post,
-            class: "flex-1 px-3 py-1.5 text-xs font-medium text-slate-300 bg-slate-800 border border-slate-700 rounded-lg hover:bg-slate-700 hover:border-slate-600 transition-colors disabled:opacity-50" do %>
+            class: "flex-1 px-3 py-1.5 text-xs font-medium text-slate-300 bg-slate-800 border border-slate-700 rounded-lg hover:bg-slate-700 hover:border-slate-600 transition-colors disabled:opacity-50",
+            form: { data: { turbo_submits_with: "Updating..." } } do %>
         Update
       <% end %>
     </div>

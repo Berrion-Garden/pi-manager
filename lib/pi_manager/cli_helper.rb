@@ -7,6 +7,8 @@ module PiManager
   # CLI wrapper around `pi` CLI commands.
   # This is the ONLY data source — Pi CLI, nothing else.
   class CliHelper
+    # Raised when the pi CLI binary is not found at the configured path.
+    class CliNotAvailableError < StandardError; end
     TIMEOUT = 30
 
     def initialize(cli_path: "pi", cache: Rails.cache)
@@ -81,6 +83,15 @@ module PiManager
       }
     end
 
+    # Returns true if the pi CLI is available on PATH, false otherwise.
+    # Does NOT use the cache — always reflects current state.
+    def cli_available?
+      _, _, status = Open3.capture3("which", @cli_path)
+      status.success?
+    rescue Errno::ENOENT, StandardError
+      false
+    end
+
     # Update pi or an extension
     def update(target = nil)
       if target
@@ -134,6 +145,8 @@ module PiManager
     rescue Timeout::Error
       Rails.logger.error("[CliHelper] timeout after #{TIMEOUT}s: #{cmd.join(" ")}")
       raise "pi CLI timed out after #{TIMEOUT}s"
+    rescue Errno::ENOENT
+      raise CliNotAvailableError, "pi CLI not found at '#{@cli_path}'. Is pi installed?"
     end
 
     def parse_extension_list(output)
@@ -150,25 +163,29 @@ module PiManager
         line = line.rstrip
         next if line.empty?
 
-        if line.match?(/^[A-Za-z]+\s+packages:\s*$/)
-          current_source = line.split.first.downcase
-          next
-        end
+        begin
+          if line.match?(/^[A-Za-z]+\s+packages:\s*$/)
+            current_source = line.split.first.downcase
+            next
+          end
 
-        if line.start_with?("  ") && !line.start_with?("    ")
-          # Extension name line: "  npm:@tintinweb/pi-subagents"
-          name = line.strip
-          type = name.include?(":") ? name.split(":").first : "local"
-          extensions << {
-            name: name,
-            type: type,
-            source: current_source || "unknown",
-            path: nil
-          }
-        elsif line.start_with?("    ")
-          # Path line: "    /home/kyle/.pi/agent/npm/node_modules/..."
-          path = line.strip
-          extensions.last[:path] = path if extensions.any?
+          if line.start_with?("  ") && !line.start_with?("    ")
+            # Extension name line: "  npm:@tintinweb/pi-subagents"
+            name = line.strip
+            type = name.include?(":") ? name.split(":").first : "local"
+            extensions << {
+              name: name,
+              type: type,
+              source: current_source || "unknown",
+              path: nil
+            }
+          elsif line.start_with?("    ")
+            # Path line: "    /home/kyle/.pi/agent/npm/node_modules/..."
+            path = line.strip
+            extensions.last[:path] = path if extensions.any?
+          end
+        rescue StandardError => e
+          Rails.logger.warn("[CliHelper] malformed pi list output: #{e.message}")
         end
       end
 

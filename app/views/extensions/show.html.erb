@@ -41,11 +41,12 @@
               extension_path(@extension[:name]),
               method: :delete,
               class: "px-4 py-2 text-sm font-medium text-red-400 bg-red-950/30 border border-red-900/50 rounded-lg hover:bg-red-900/40 hover:border-red-700/50 transition-colors",
-              form: { data: { turbo_confirm: "Remove #{@extension[:name]}?" } } %>
+              form: { data: { turbo_confirm: "Remove #{@extension[:name]}?", turbo_submits_with: "Removing..." } } %>
         <%= button_to "Update",
               update_extension_extension_path(@extension[:name]),
               method: :post,
-              class: "px-4 py-2 text-sm font-medium text-slate-300 bg-slate-800 border border-slate-700 rounded-lg hover:bg-slate-700 hover:border-slate-600 transition-colors" %>
+              class: "px-4 py-2 text-sm font-medium text-slate-300 bg-slate-800 border border-slate-700 rounded-lg hover:bg-slate-700 hover:border-slate-600 transition-colors",
+              form: { data: { turbo_submits_with: "Updating..." } } %>
       </div>
     </div>
   </main>

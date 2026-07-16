@@ -138,6 +138,7 @@ class ExtensionsControllerTest < ActionDispatch::IntegrationTest
 
   test "create redirects with alert when install fails" do
     cli_mock = Object.new
+    cli_mock.define_singleton_method(:cli_available?) { true }
     cli_mock.define_singleton_method(:install) { |_source| raise StandardError, "CLI install failed" }
     PiManager::CliHelper.stub(:new, cli_mock) do
       post extensions_url, params: { source: "npm:fail-pkg" }
@@ -148,6 +149,7 @@ class ExtensionsControllerTest < ActionDispatch::IntegrationTest
 
   test "destroy redirects with alert when remove fails" do
     cli_mock = Object.new
+    cli_mock.define_singleton_method(:cli_available?) { true }
     cli_mock.define_singleton_method(:remove) { |_name| raise StandardError, "CLI remove failed" }
     PiManager::CliHelper.stub(:new, cli_mock) do
       delete extension_url("npm:test-pkg")
@@ -158,11 +160,35 @@ class ExtensionsControllerTest < ActionDispatch::IntegrationTest
 
   test "update_extension redirects with alert when update fails" do
     cli_mock = Object.new
+    cli_mock.define_singleton_method(:cli_available?) { true }
     cli_mock.define_singleton_method(:update) { |_target| raise StandardError, "CLI update failed" }
     PiManager::CliHelper.stub(:new, cli_mock) do
       post update_extension_extension_url("npm:test-pkg")
       assert_redirected_to extensions_path
       assert_match /Update failed/, flash[:alert]
+    end
+  end
+
+  test "pi_status returns JSON with version and count" do
+    sample = "User packages:\n  npm:test\n    /path\n"
+    ok = OpenStruct.new(success?: true, exitstatus: 0)
+    Open3.stub(:capture3, [sample, "", ok]) do
+      get pi_status_url
+      assert_response :success
+      json = response.parsed_body
+      assert json.key?("version")
+      assert json.key?("cli_available")
+      assert json.key?("extension_count")
+      assert json["extension_count"] >= 0
+    end
+  end
+
+  test "index redirects when pi CLI unavailable" do
+    fail = OpenStruct.new(success?: false, exitstatus: 1)
+    Open3.stub(:capture3, ["", "command not found", fail]) do
+      get extensions_url
+      assert_redirected_to root_path
+      assert_match /Pi CLI/, flash[:alert]
     end
   end
 end

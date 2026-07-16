@@ -10,7 +10,7 @@
         </div>
         <div class="flex items-center gap-4">
           <span class="text-sm text-slate-400">
-            <span class="text-emerald-400 font-semibold"><%= @extensions.count %></span> extensions
+            <span class="text-emerald-400 font-semibold" data-extensions-target="count"><%= @extensions.count %></span> extensions
           </span>
           <button data-action="extensions#refresh"
                   class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-300 bg-slate-800 rounded-lg hover:bg-slate-700 transition-colors">
@@ -51,7 +51,20 @@
     </div>
   <% end %>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <% unless @cli_available %>
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="text-center">
+        <svg class="w-16 h-16 mx-auto text-amber-500 mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+        </svg>
+        <h2 class="text-xl font-semibold text-amber-400 mb-2">Pi CLI Not Available</h2>
+        <p class="text-slate-400 max-w-md mx-auto">
+          The <code class="text-slate-300 bg-slate-800 px-1.5 py-0.5 rounded text-sm font-mono">pi</code> command-line tool was not found on your system. Please install pi and ensure it's available on your PATH.
+        </p>
+      </div>
+    </main>
+  <% else %>
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <%# Config Panel %>
     <% if @config.present? %>
       <div class="mb-6 p-4 rounded-xl bg-slate-900/50 border border-slate-800">
@@ -131,4 +144,5 @@
       </div>
     <% end %>
   </main>
+<% end %>
 </div>

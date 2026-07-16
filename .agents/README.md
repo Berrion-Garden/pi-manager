@@ -2,7 +2,7 @@
 
 ## What Is This
 
-A **Rails 8.1 + Stimulus + Tailwind v4** browser-based control panel for Pi AI coding assistant agents. It replaces raw CLI usage of `bob_26` with a visual dashboard.
+A **Rails 8.1 + Stimulus + Tailwind v4** browser-based control panel for Pi AI coding assistant agents. It replaces raw CLI usage of `pi` with a visual dashboard.
 
 ## Quick Facts for Agents
 
@@ -12,7 +12,7 @@ A **Rails 8.1 + Stimulus + Tailwind v4** browser-based control panel for Pi AI c
 | **Frontend** | Stimulus controllers + Turbo + importmap (no Webpack/Vite) |
 | **Styling** | Tailwind v4 (JIT, no config file needed) |
 | **Database** | SQLite3 (Solid Cache + Solid Queue) |
-| **CLI Integration** | `PiManager::CliHelper` wraps `bob_26` via `Open3.capture3` (no shell injection) |
+| **CLI Integration** | `PiManager::CliHelper` wraps `pi` via `Open3.capture3` (no shell injection) |
 | **Caching** | `Rails.cache` with 3s TTL for executions, 10s TTL for projects |
 | **Auth** | None (dashboard is single-user / LAN) |
 | **Tests** | 124 total (80 unit + 44 system), Minitest + Capybara |
@@ -22,15 +22,15 @@ A **Rails 8.1 + Stimulus + Tailwind v4** browser-based control panel for Pi AI c
 
 ### Data Flow
 ```
-Browser → Stimulus Controllers → /executions/list (JSON, 5s poll) → Controller → CliHelper → bob_26 CLI
-Browser → ERB Views (initial render) → Controller → CliHelper → bob_26 CLI
+Browser → Stimulus Controllers → /executions/list (JSON, 5s poll) → Controller → CliHelper → pi CLI
+Browser → ERB Views (initial render) → Controller → CliHelper → pi CLI
 ```
 
 ### Critical Patterns
 
-1. **No database models.** All state comes from `bob_26` CLI subprocess calls. The app has zero ActiveRecord models.
+1. **No database models.** All state comes from `pi` CLI subprocess calls. The app has zero ActiveRecord models.
 
-2. **CLI output parsing is text-based.** `CliHelper#executions` splits on `/   {2,}/` (2+ spaces). `CliHelper#execution_status` splits on `:`. If `bob_26` changes its output format, the parsers break silently (no error, just missing data).
+2. **CLI output parsing is text-based.** `CliHelper#executions` splits on `/   {2,}/` (2+ spaces). `CliHelper#execution_status` splits on `:`. If `pi` changes its output format, the parsers break silently (no error, just missing data).
 
 3. **Caching is opinionated.** Use `Rails.cache.fetch("cli/executions", expires_in: 3.seconds)` for reads. The `CliHelper` constructor accepts `cache:` keyword for dependency injection. In tests, pass `ActiveSupport::Cache::NullStore.new`.
 
@@ -54,7 +54,7 @@ Browser → ERB Views (initial render) → Controller → CliHelper → bob_26 C
 
 | Path | Purpose |
 |------|---------|
-| `lib/pi_manager/cli_helper.rb` | All `bob_26` CLI interaction (9 commands) |
+| `lib/pi_manager/cli_helper.rb` | All `pi` CLI interaction (9 commands) |
 | `app/controllers/executions_controller.rb` | All execution endpoints (9 actions) |
 | `app/controllers/pi_instances_controller.rb` | Instance listing + detail (3 actions) |
 | `app/javascript/controllers/card_renderer.js` | Client-side card DOM builder |

@@ -7,5 +7,6 @@ Rails.application.routes.draw do
 
   get "manifest" => "rails/pwa#manifest"
   get "service-worker" => "rails/pwa#service_worker"
+  get "pi_status" => "extensions#pi_status"
   get "up" => "rails/health#show", as: :rails_health_check
 end

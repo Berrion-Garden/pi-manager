@@ -1,6 +1,21 @@
 # frozen_string_literal: true
 
 class ExtensionsController < ApplicationController
+  before_action :check_cli_available, except: [:pi_status]
+
+  rescue_from Errno::ENOENT do |e|
+    Rails.logger.error("Pi CLI binary not found: #{e.message}")
+    redirect_to extensions_path, alert: "Pi CLI is not available. Please check your installation."
+  end
+
+  rescue_from PiManager::CliHelper::CliNotAvailableError do |e|
+    Rails.logger.error(e.message)
+    respond_to do |format|
+      format.html { redirect_to extensions_path, alert: "Pi CLI unavailable. #{e.message}" }
+      format.json { render json: { error: "Pi CLI unavailable" }, status: :service_unavailable }
+    end
+  end
+
   def index
     @extensions = cli.extensions
     @pi_version = cli.version
@@ -53,9 +68,24 @@ class ExtensionsController < ApplicationController
     end
   end
 
+  def pi_status
+    render json: {
+      version: cli.version,
+      cli_available: cli.cli_available?,
+      extension_count: cli.extensions.size
+    }
+  end
+
   private
 
   def cli
     @cli ||= PiManager::CliHelper.new
+  end
+
+  def check_cli_available
+    @cli_available = cli.cli_available?
+    return if @cli_available
+
+    redirect_to root_path, alert: "Pi CLI is not available. Please install pi first." and return
   end
 end

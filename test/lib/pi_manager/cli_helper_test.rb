@@ -170,6 +170,31 @@ module PiManager
       end
     end
 
+    test "cli_available? returns true when pi on path" do
+      ok = OpenStruct.new(success?: true, exitstatus: 0)
+      Open3.stub(:capture3, ["/usr/bin/pi", "", ok]) do
+        assert PiManager::CliHelper.new(cache: @cache).cli_available?
+      end
+    end
+
+    test "cli_available? returns false when pi not on path" do
+      fail = OpenStruct.new(success?: false, exitstatus: 1)
+      Open3.stub(:capture3, ["", "", fail]) do
+        refute PiManager::CliHelper.new(cache: @cache).cli_available?
+      end
+    end
+
+    test "handles malformed pi list output gracefully" do
+      sample = "User packages:\n  valid-pkg\n    /path\n  \n  \nBAD LINE WITH NO STRUCTURE\n    orphaned path\n"
+      ok = OpenStruct.new(success?: true, exitstatus: 0)
+      # Should not crash, should return partial results for valid entries
+      Open3.stub(:capture3, [sample, "", ok]) do
+        result = PiManager::CliHelper.new(cache: @cache).extensions
+        assert result.is_a?(Array)
+        assert result.any? { |e| e[:name] == "valid-pkg" }
+      end
+    end
+
     test "caches extension list" do
       cache = ActiveSupport::Cache::MemoryStore.new
       output = "User packages:\n  npm:test\n    /path\n"
