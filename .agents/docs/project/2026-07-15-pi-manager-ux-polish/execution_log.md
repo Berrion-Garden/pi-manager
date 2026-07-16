@@ -8,11 +8,11 @@
 - Commit: f8bcdc3
 
 ## Milestone 2: Fleet Controller Improvements
-- Status: PENDING
-- Attempt: 0
-- Summary: N/A
-- Test Results: N/A
-- Commit: N/A
+- Status: COMPLETE
+- Attempt: 1
+- Summary: Added Escape keydown listener in openGateManager() to close gate modal; cleaned up listener in disconnect(). Replaced form-based approve/reject in loadGates() with data-action buttons that trigger fetch-based approveGate() and rejectGate() methods. Added removeGateElement() helper to remove gate DOM, decrement gate count, and show "no open gates" state when all cleared. Dispatches cards:updated after approve/reject.
+- Test Results: PASS — 80 tests, 238 assertions, 0 failures
+- Commit: f79581b
 
 ## Milestone 3: Card Controller In-Place Updates
 - Status: PENDING

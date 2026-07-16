@@ -45,7 +45,7 @@ export default class CardRenderer {
 
     const isRunning = status === "running"
     const isGate = status === "awaiting_input"
-    const canCancel = status === "running" || status === "pending"
+    const canCancel = status === "running" || status === "pending" || status === "awaiting_input"
 
     // Build structure via <template> — safe: no user data in the template string
     const template = document.createElement('template')
@@ -101,7 +101,7 @@ export default class CardRenderer {
     ${isGate ? `
     <form class="card-renderer-approve-form inline" method="post" data-turbo="false">
       <input type="hidden" name="authenticity_token" value="${CSRF_TOKEN}">
-      <button type="submit" data-action="click->card#approve" class="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors">
+      <button type="submit" data-card-target="approveBtn" data-action="click->card#approve" class="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
         </svg>
@@ -116,6 +116,7 @@ export default class CardRenderer {
     </button>` : ''}
     ${canCancel ? `
     <button data-action="click->card#cancel"
+            data-card-target="cancelBtn"
             class="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors">
       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>

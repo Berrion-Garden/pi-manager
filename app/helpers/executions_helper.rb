@@ -3,24 +3,24 @@ module ExecutionsHelper
   # running = emerald, failed = red, awaiting_input = violet,
   # pending = amber, completed = emerald, cancelled = slate
   STATUS_DOT_CLASSES = {
-    "running"        => "bg-emerald-500",
-    "completed"      => "bg-emerald-500",
-    "failed"         => "bg-red-500",
-    "awaiting_input" => "bg-violet-500",
-    "pending"        => "bg-amber-500",
-    "cancelled"      => "bg-slate-500",
-    "error"          => "bg-red-500"
+    "running"        => "dot-running",
+    "completed"      => "dot-completed",
+    "failed"         => "dot-failed",
+    "awaiting_input" => "dot-awaiting",
+    "pending"        => "dot-pending",
+    "cancelled"      => "dot-cancelled",
+    "error"          => "dot-error"
   }.freeze
 
   # Badge backgrounds for inline status badges
   STATUS_BADGE_CLASSES = {
-    "running"        => "bg-emerald-500/10 text-emerald-400",
-    "completed"      => "bg-emerald-500/10 text-emerald-400",
-    "failed"         => "bg-red-500/10 text-red-400",
-    "awaiting_input" => "bg-violet-500/10 text-violet-400",
-    "pending"        => "bg-amber-500/10 text-amber-400",
-    "cancelled"      => "bg-slate-500/10 text-slate-400",
-    "error"          => "bg-red-500/10 text-red-400"
+    "running"        => "badge-running",
+    "completed"      => "badge-completed",
+    "failed"         => "badge-failed",
+    "awaiting_input" => "badge-awaiting",
+    "pending"        => "badge-pending",
+    "cancelled"      => "badge-cancelled",
+    "error"          => "badge-error"
   }.freeze
 
   STATUS_LABELS = {
@@ -34,11 +34,11 @@ module ExecutionsHelper
   }.freeze
 
   def status_dot_class(status)
-    STATUS_DOT_CLASSES[status.to_s] || "bg-gray-500"
+    STATUS_DOT_CLASSES[status.to_s] || "dot-unknown"
   end
 
   def status_badge_class(status)
-    STATUS_BADGE_CLASSES[status.to_s] || "bg-gray-500/10 text-gray-400"
+    STATUS_BADGE_CLASSES[status.to_s] || "badge-unknown"
   end
 
   def status_label(status)
@@ -54,6 +54,6 @@ module ExecutionsHelper
   end
 
   def can_cancel?(status)
-    %w[running pending].include?(status.to_s)
+    %w[running pending awaiting_input].include?(status.to_s)
   end
 end

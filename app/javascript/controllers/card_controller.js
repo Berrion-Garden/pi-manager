@@ -4,6 +4,16 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["approveBtn", "rejectForm", "reasonInput", "message"]
 
+  static statusConfig = {
+    running:        { dotClass: 'dot-running',    badgeClass: 'badge-running',    label: 'Running',        pulse: true  },
+    completed:      { dotClass: 'dot-completed',  badgeClass: 'badge-completed',  label: 'Completed',      pulse: false },
+    failed:         { dotClass: 'dot-failed',     badgeClass: 'badge-failed',     label: 'Failed',         pulse: false },
+    awaiting_input: { dotClass: 'dot-awaiting',   badgeClass: 'badge-awaiting',   label: 'Awaiting Input', pulse: false },
+    pending:        { dotClass: 'dot-pending',    badgeClass: 'badge-pending',    label: 'Pending',        pulse: false },
+    cancelled:      { dotClass: 'dot-cancelled',  badgeClass: 'badge-cancelled',  label: 'Cancelled',      pulse: false },
+    error:          { dotClass: 'dot-error',      badgeClass: 'badge-error',      label: 'Error',          pulse: false }
+  }
+
   connect() {
     // Ensure the reject form is hidden on connect
     this.hideReject()
@@ -30,10 +40,10 @@ export default class extends Controller {
 
       const data = await response.json()
       if (data.success) {
-        this.showMessage("Approved ✓", "text-emerald-400")
-        this.element.dataset.cardStatusValue = "running"
-        // Reload page after brief delay to show new state
-        setTimeout(() => window.location.reload(), 1000)
+        this.updateCardStatus(this.element, 'running')
+        this.updateCardActions(this.element, 'running')
+        document.dispatchEvent(new CustomEvent('cards:updated'))
+        this.showMessage("Approved \u2713", "text-emerald-400")
       } else {
         this.showMessage(data.error || "Failed to approve", "text-red-400")
         button.disabled = false
@@ -63,7 +73,7 @@ export default class extends Controller {
     const form = event.target.closest("form")
     if (!form) return
 
-    const reason = form.querySelector('[data-card-target="reasonInput"]')?.value
+    const reason = this.reasonInputTarget?.value
     if (!reason || reason.trim().length === 0) return
 
     const submitBtn = form.querySelector('input[type="submit"]')
@@ -83,8 +93,10 @@ export default class extends Controller {
 
       const data = await response.json()
       if (data.success) {
+        this.updateCardStatus(this.element, 'failed')
+        this.updateCardActions(this.element, 'failed')
+        document.dispatchEvent(new CustomEvent('cards:updated'))
         this.showMessage("Rejected", "text-red-400")
-        setTimeout(() => window.location.reload(), 1000)
       } else {
         this.showMessage(data.error || "Failed to reject", "text-red-400")
         submitBtn.disabled = false
@@ -117,13 +129,74 @@ export default class extends Controller {
 
       const data = await response.json()
       if (data.success) {
+        this.updateCardStatus(this.element, 'cancelled')
+        this.updateCardActions(this.element, 'cancelled')
+        document.dispatchEvent(new CustomEvent('cards:updated'))
         this.showMessage("Cancelled", "text-red-400")
-        setTimeout(() => window.location.reload(), 1000)
       } else {
         this.showMessage(data.error || "Failed to cancel", "text-red-400")
       }
     } catch (e) {
       this.showMessage("Network error", "text-red-400")
+    }
+  }
+
+  updateCardStatus(element, newStatus) {
+    const config = this.constructor.statusConfig[newStatus] || this.constructor.statusConfig.failed
+
+    // Update data attributes
+    element.dataset.cardStatusValue = newStatus
+    element.dataset.status = newStatus
+
+    // Update status dot
+    const dot = element.querySelector('[class*=" dot-"]')
+    if (dot) {
+      // Remove existing dot-* and pulse classes, add the new ones
+      dot.className = dot.className
+        .split(' ')
+        .filter(c => !c.startsWith('dot-') && c !== 'status-dot-pulse')
+        .concat([config.dotClass])
+        .concat(config.pulse ? ['status-dot-pulse'] : [])
+        .join(' ')
+    }
+
+    // Update status badge
+    const badge = element.querySelector('[class*=" badge-"]')
+    if (badge) {
+      // Remove existing badge-* classes, add the new one
+      badge.className = badge.className
+        .split(' ')
+        .filter(c => !c.startsWith('badge-'))
+        .concat([config.badgeClass])
+        .join(' ')
+      badge.textContent = config.label
+    }
+  }
+
+  updateCardActions(element, newStatus) {
+    const approveBtn = element.querySelector('[data-card-target="approveBtn"]')
+    const showRejectBtn = element.querySelector('[data-action*="showReject"]')
+    const cancelBtn = element.querySelector('[data-action*="cancel"]')
+    const rejectForm = element.querySelector('[data-card-target="rejectForm"]')
+
+    if (newStatus === 'running') {
+      // Hide gate-specific actions, show cancel
+      if (approveBtn) {
+        const form = approveBtn.closest('form')
+        if (form) form.classList.add('hidden')
+      }
+      if (showRejectBtn) showRejectBtn.classList.add('hidden')
+      if (rejectForm) rejectForm.classList.add('hidden')
+      if (cancelBtn) cancelBtn.classList.remove('hidden')
+    } else if (newStatus === 'failed' || newStatus === 'cancelled') {
+      // Hide all action buttons
+      if (approveBtn) {
+        const form = approveBtn.closest('form')
+        if (form) form.classList.add('hidden')
+      }
+      if (showRejectBtn) showRejectBtn.classList.add('hidden')
+      if (rejectForm) rejectForm.classList.add('hidden')
+      if (cancelBtn) cancelBtn.classList.add('hidden')
     }
   }
 
@@ -142,9 +215,15 @@ export default class extends Controller {
       msgEl.className = `mt-2 text-xs ${colorClass}`
       msgEl.classList.remove("hidden")
 
-      setTimeout(() => {
-        msgEl.classList.add("hidden")
-      }, 3000)
+      // Clear any stale timeout before setting a new one
+      if (this._messageTimeout) {
+        clearTimeout(this._messageTimeout)
+      }
+
+      this._messageTimeout = setTimeout(() => {
+        msgEl.remove()
+        this._messageTimeout = null
+      }, 2000)
     }
   }
 }

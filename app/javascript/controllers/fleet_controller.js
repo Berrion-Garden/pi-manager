@@ -17,6 +17,10 @@ export default class extends Controller {
 
   disconnect() {
     this.stopPolling()
+    if (this._escapeHandler) {
+      document.removeEventListener("keydown", this._escapeHandler)
+      this._escapeHandler = null
+    }
   }
 
   startPolling() {
@@ -107,6 +111,13 @@ export default class extends Controller {
     if (!this.hasGateModalTarget) return
     this.gateModalTarget.classList.remove("hidden")
     this.loadGates()
+
+    this._escapeHandler = (e) => {
+      if (e.key === "Escape") {
+        this.closeGateManager()
+      }
+    }
+    document.addEventListener("keydown", this._escapeHandler)
   }
 
   closeGateManager() {
@@ -132,7 +143,6 @@ export default class extends Controller {
 
   async loadGates() {
     if (!this.hasGateListTarget) return
-    const csrf = document.querySelector('meta[name=csrf-token]')?.content || ''
     try {
       const response = await fetch(this.urlValue)
       if (!response.ok) return
@@ -157,17 +167,20 @@ export default class extends Controller {
             <span class="text-xs px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-400 font-semibold uppercase tracking-wider">${g.command || "—"}</span>
           </div>
           <div class="flex items-center gap-2 mt-3">
-            <form action="/executions/${g.id}/approve" method="post" class="inline" data-turbo="false">
-              <input type="hidden" name="authenticity_token" value="${csrf}">
-              <button type="submit" class="px-3 py-1.5 rounded-md text-xs font-medium bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors">✅ Approve</button>
-            </form>
-            <form action="/executions/${g.id}/reject" method="post" class="inline-flex items-center gap-2" data-turbo="false">
-              <input type="hidden" name="authenticity_token" value="${csrf}">
-              <input type="text" name="reason" placeholder="Reason..." required
+            <button type="button"
+                    data-action="click->fleet#approveGate"
+                    data-gate-id="${g.id}"
+                    class="px-3 py-1.5 rounded-md text-xs font-medium bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors">✅ Approve</button>
+            <div class="inline-flex items-center gap-2">
+              <input type="text" data-reason-input="${g.id}" placeholder="Reason..." required
                      class="px-2 py-1.5 bg-slate-800 border border-slate-700 rounded text-xs text-slate-100 placeholder-slate-500 w-32">
-              <button type="submit" class="px-3 py-1.5 rounded-md text-xs font-medium bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors">✕ Reject</button>
-            </form>
+              <button type="button"
+                      data-action="click->fleet#rejectGate"
+                      data-gate-id="${g.id}"
+                      class="px-3 py-1.5 rounded-md text-xs font-medium bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors">✕ Reject</button>
+            </div>
           </div>
+          <div class="mt-2 text-xs hidden" data-gate-error="${g.id}"></div>
         </div>
       `).join("")
     } catch (e) {
@@ -176,6 +189,111 @@ export default class extends Controller {
           <p>Failed to load gates. Check server connection.</p>
         </div>
       `
+    }
+  }
+
+  async approveGate(event) {
+    const button = event.currentTarget
+    const gateId = button.dataset.gateId
+    const errorEl = this.gateListTarget.querySelector(`[data-gate-error="${gateId}"]`)
+    const csrf = document.querySelector('meta[name=csrf-token]')?.content || ''
+
+    button.disabled = true
+    button.textContent = "Approving..."
+
+    try {
+      const response = await fetch(`/executions/${gateId}/approve`, {
+        method: "POST",
+        headers: {
+          "X-CSRF-Token": csrf,
+          "Accept": "application/json"
+        }
+      })
+
+      if (!response.ok) {
+        const body = await response.json()
+        throw new Error(body.error || "Approval failed")
+      }
+
+      this.removeGateElement(gateId)
+      document.dispatchEvent(new CustomEvent('cards:updated'))
+    } catch (e) {
+      if (errorEl) {
+        errorEl.textContent = e.message
+        errorEl.classList.remove("hidden")
+        errorEl.className = "mt-2 text-xs text-red-400"
+      }
+      button.disabled = false
+      button.textContent = "✅ Approve"
+    }
+  }
+
+  async rejectGate(event) {
+    const button = event.currentTarget
+    const gateId = button.dataset.gateId
+    const reasonInput = this.gateListTarget.querySelector(`[data-reason-input="${gateId}"]`)
+    const errorEl = this.gateListTarget.querySelector(`[data-gate-error="${gateId}"]`)
+    const csrf = document.querySelector('meta[name=csrf-token]')?.content || ''
+
+    const reason = reasonInput ? reasonInput.value.trim() : ""
+    if (!reason) {
+      if (errorEl) {
+        errorEl.textContent = "Reason is required"
+        errorEl.classList.remove("hidden")
+        errorEl.className = "mt-2 text-xs text-red-400"
+      }
+      return
+    }
+
+    button.disabled = true
+    button.textContent = "Rejecting..."
+
+    try {
+      const response = await fetch(`/executions/${gateId}/reject`, {
+        method: "POST",
+        headers: {
+          "X-CSRF-Token": csrf,
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ reason })
+      })
+
+      if (!response.ok) {
+        const body = await response.json()
+        throw new Error(body.error || "Rejection failed")
+      }
+
+      this.removeGateElement(gateId)
+      document.dispatchEvent(new CustomEvent('cards:updated'))
+    } catch (e) {
+      if (errorEl) {
+        errorEl.textContent = e.message
+        errorEl.classList.remove("hidden")
+        errorEl.className = "mt-2 text-xs text-red-400"
+      }
+      button.disabled = false
+      button.textContent = "✕ Reject"
+    }
+  }
+
+  removeGateElement(gateId) {
+    const gateEl = this.gateListTarget.querySelector(`[data-gate-id="${gateId}"]`)
+    if (gateEl) gateEl.remove()
+
+    if (this.hasGateCountTarget) {
+      const current = parseInt(this.gateCountTarget.textContent, 10) || 0
+      this.gateCountTarget.textContent = Math.max(0, current - 1)
+    }
+
+    const remaining = this.gateListTarget.querySelectorAll('[data-gate-id]')
+    if (remaining.length === 0) {
+      this.gateListTarget.innerHTML = `
+        <div class="text-center py-8 text-slate-500">
+          <p>No open gates. All agents are clear.</p>
+        </div>
+      `
+      setTimeout(() => this.closeGateManager(), 1500)
     }
   }
 }
