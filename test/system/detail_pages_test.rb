@@ -7,6 +7,13 @@ class DetailPagesTest < ApplicationSystemTestCase
 
   def with_mocked_cli
     mock = Object.new
+    # Provide a default project_executions that delegates to executions
+    # (controller now uses this method; tests define executions per-scenario)
+    mock.define_singleton_method(:project_executions) do |project_name|
+      all = executions.select { |e| e[:project] == project_name }
+      active = all.select { |e| %w[running pending awaiting_input].include?(e[:status].to_s) }
+      { all: all, active: active }
+    end
     original_new = PiManager::CliHelper.method(:new)
     PiManager::CliHelper.define_singleton_method(:new) { |**kwargs| mock }
     yield mock

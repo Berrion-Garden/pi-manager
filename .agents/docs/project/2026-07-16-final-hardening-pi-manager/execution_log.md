@@ -22,24 +22,22 @@
 - Commit: `6c1e508`
 
 ## Milestone 4: Final Audit
-- Status: COMPLETE (REJECTED on review — see Milestone 5 for remediation)
+- Status: COMPLETE (REJECTED on review — see M5)
 - Attempt: 1
 - Summary: All 8 safety net checks passed. Review identified 7 issues (1 critical XSS, 3 major, 3 minor).
 - Test Results: PASS — 157 runs, 0 failures, 0 errors
 - Commit: `fea843a`
 
-## Review Findings (triggered Milestone 5)
-1. **CRITICAL** — XSS in `fleet_controller.js#loadGates()` lines 186-210: CLI-sourced `${g.project}` and `${g.command}` interpolated directly into `innerHTML`. Fix: use `document.createElement` + `.textContent`.
-2. **MAJOR** — maxlength mismatch: ERB templates allow 1000 chars, server (`CliHelper`) rejects at 500. Align all to 500.
-3. **MAJOR** — Duplicate status config in `card_controller.js` and `card_renderer.js`. Extract to shared `status_config.js`.
-4. **MAJOR** — Business logic in `PiInstancesController#show`: project lookup + execution filtering + magic status array duplicated from helper. Delegate to service/CliHelper.
-5. **MINOR** — Route count docs mismatch: README says 12, plan says 14, actual is 15.
-6. **MINOR** — Dead AR scaffolding: `application_record.rb`, `concerns/.keep`, `application_job.rb`.
-7. **MINOR** — `@filters` instance variable set in `_filter_toolbar.html.erb` view. Move to helper constant.
-
 ## Milestone 5: Review Remediation
-- Status: NOT_STARTED
-- Attempt: 0
-- Summary: N/A
-- Test Results: N/A
-- Commit: N/A
+- Status: COMPLETE
+- Attempt: 1
+- Summary: All 7 review findings fixed across 19 files (209 insertions, 115 deletions):
+  - CRITICAL: XSS in `fleet_controller.js#loadGates()` — rewritten with `document.createElement` + `.textContent`
+  - MAJOR: maxlength aligned to 500 in both ERB templates
+  - MAJOR: Duplicate status config extracted to `status_config.js`, imported by both `card_controller.js` and `card_renderer.js`
+  - MAJOR: Business logic delegated from `PiInstancesController#show` to `CliHelper#project_executions`
+  - MINOR: Route count updated to 15 in README and project plan
+  - MINOR: Dead AR scaffolding removed (`application_record.rb`, `application_job.rb`, `concerns/.keep`)
+  - MINOR: `@filters` moved from view to `ExecutionsHelper` constant
+- Test Results: PASS — 157 runs, 431 assertions, 0 failures, 0 errors (one mock fix applied in `detail_pages_test.rb` for refactored controller)
+- Commit: `a1f5ae7`
