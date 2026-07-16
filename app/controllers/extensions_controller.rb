@@ -1,12 +1,7 @@
 # frozen_string_literal: true
 
 class ExtensionsController < ApplicationController
-  before_action :check_cli_available, except: [:pi_status]
-
-  rescue_from Errno::ENOENT do |e|
-    Rails.logger.error("Pi CLI binary not found: #{e.message}")
-    redirect_to extensions_path, alert: "Pi CLI is not available. Please check your installation."
-  end
+  before_action :check_cli_available, only: [:create, :destroy, :update_extension]
 
   rescue_from PiManager::CliHelper::CliNotAvailableError do |e|
     Rails.logger.error(e.message)
@@ -17,6 +12,7 @@ class ExtensionsController < ApplicationController
   end
 
   def index
+    @cli_available = cli.cli_available?
     @extensions = cli.extensions
     @pi_version = cli.version
     @stats = cli.extension_stats
@@ -24,9 +20,11 @@ class ExtensionsController < ApplicationController
   end
 
   def show
+    @cli_available = cli.cli_available?
     @extension = cli.extensions.find { |e| e[:name] == params[:id] }
     unless @extension
-      redirect_to extensions_path, alert: "Extension '#{params[:id]}' not found" and return
+      redirect_to extensions_path, alert: "Extension '#{params[:id]}' not found"
+      return
     end
   end
 
@@ -41,7 +39,7 @@ class ExtensionsController < ApplicationController
       cli.install(source)
       Rails.cache.delete("cli/extensions")
       redirect_to extensions_path, notice: "Installed: #{source}"
-    rescue StandardError => e
+    rescue RuntimeError => e
       redirect_to extensions_path, alert: "Install failed: #{e.message}"
     end
   end
@@ -52,7 +50,7 @@ class ExtensionsController < ApplicationController
       cli.remove(name)
       Rails.cache.delete("cli/extensions")
       redirect_to extensions_path, notice: "Removed: #{name}"
-    rescue StandardError => e
+    rescue RuntimeError => e
       redirect_to extensions_path, alert: "Remove failed: #{e.message}"
     end
   end
@@ -63,7 +61,7 @@ class ExtensionsController < ApplicationController
       cli.update(target)
       Rails.cache.delete("cli/extensions")
       redirect_to extensions_path, notice: "Updated: #{target || 'pi'}"
-    rescue StandardError => e
+    rescue RuntimeError => e
       redirect_to extensions_path, alert: "Update failed: #{e.message}"
     end
   end
@@ -86,6 +84,7 @@ class ExtensionsController < ApplicationController
     @cli_available = cli.cli_available?
     return if @cli_available
 
-    redirect_to root_path, alert: "Pi CLI is not available. Please install pi first." and return
+    redirect_to root_path, alert: "Pi CLI is not available. Please install pi first."
+    return
   end
 end

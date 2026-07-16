@@ -7,7 +7,7 @@
         <p class="text-xs text-slate-500 mt-0.5 truncate" title="<%= ext[:path] %>"><%= ext[:path] || "—" %></p>
       </div>
       <div class="flex items-center gap-1.5 flex-shrink-0">
-        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium <%= ext[:type] == "npm" ? "bg-blue-900/40 text-blue-300 border border-blue-800/50" : "bg-amber-900/40 text-amber-300 border border-amber-800/50" %>">
+        <span class="<%= extension_type_badge_class(ext[:type]) %>">
           <%= ext[:type] %>
         </span>
         <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-800 text-slate-400 border border-slate-700/50">

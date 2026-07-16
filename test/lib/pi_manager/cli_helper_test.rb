@@ -170,17 +170,31 @@ module PiManager
       end
     end
 
-    test "cli_available? returns true when pi on path" do
+    test "cli_available? returns true when pi is on PATH" do
       ok = OpenStruct.new(success?: true, exitstatus: 0)
       Open3.stub(:capture3, ["/usr/bin/pi", "", ok]) do
         assert PiManager::CliHelper.new(cache: @cache).cli_available?
       end
     end
 
-    test "cli_available? returns false when pi not on path" do
+    test "cli_available? returns false when pi is not on PATH" do
       fail = OpenStruct.new(success?: false, exitstatus: 1)
-      Open3.stub(:capture3, ["", "", fail]) do
+      Open3.stub(:capture3, ["", "pi not found", fail]) do
         refute PiManager::CliHelper.new(cache: @cache).cli_available?
+      end
+    end
+
+    test "cli_available? returns true when absolute path is executable" do
+      File.stub(:executable?, true) do
+        helper = PiManager::CliHelper.new(cli_path: "/usr/local/bin/pi", cache: @cache)
+        assert helper.cli_available?
+      end
+    end
+
+    test "cli_available? returns false when absolute path is not executable" do
+      File.stub(:executable?, false) do
+        helper = PiManager::CliHelper.new(cli_path: "/usr/local/bin/pi", cache: @cache)
+        refute helper.cli_available?
       end
     end
 

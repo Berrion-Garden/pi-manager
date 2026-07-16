@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["grid", "refreshIcon", "count"]
+  static values = { pollInterval: { type: Number, default: 30000 } }
 
   connect() {
     this.startPolling()
@@ -52,7 +53,7 @@ export default class extends Controller {
     this._timer = setInterval(() => {
       this.refresh()
       this.fetchStatus()
-    }, 30000)
+    }, this.pollIntervalValue)
   }
 
   stopPolling() {

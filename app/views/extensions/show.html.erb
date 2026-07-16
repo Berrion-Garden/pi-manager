@@ -19,7 +19,7 @@
     <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-6 space-y-6">
       <%# Type & Source %>
       <div class="flex items-center gap-3">
-        <span class="inline-flex items-center px-3 py-1 rounded-lg text-sm font-medium <%= @extension[:type] == "npm" ? "bg-blue-900/40 text-blue-300 border border-blue-800/50" : "bg-amber-900/40 text-amber-300 border border-amber-800/50" %>">
+        <span class="<%= extension_type_badge_class(@extension[:type], size: :lg) %>">
           <%= @extension[:type] %>
         </span>
         <span class="inline-flex items-center px-3 py-1 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 border border-slate-700/50">

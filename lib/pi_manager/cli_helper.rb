@@ -9,6 +9,10 @@ module PiManager
   class CliHelper
     # Raised when the pi CLI binary is not found at the configured path.
     class CliNotAvailableError < StandardError; end
+
+    # Raised when the pi CLI command exits with a non-zero status or times out.
+    class PiExitError < RuntimeError; end
+
     TIMEOUT = 30
 
     def initialize(cli_path: "pi", cache: Rails.cache)
@@ -83,12 +87,17 @@ module PiManager
       }
     end
 
-    # Returns true if the pi CLI is available on PATH, false otherwise.
+    # Returns true if the pi CLI is available, false otherwise.
+    # Checks whether the configured path is an executable file.
     # Does NOT use the cache — always reflects current state.
     def cli_available?
-      _, _, status = Open3.capture3("which", @cli_path)
-      status.success?
-    rescue Errno::ENOENT, StandardError
+      if @cli_path.include?("/")
+        File.executable?(@cli_path)
+      else
+        _, _, status = Open3.capture3("which", @cli_path)
+        status.success?
+      end
+    rescue StandardError
       false
     end
 
@@ -138,13 +147,13 @@ module PiManager
 
       unless status.success?
         Rails.logger.warn("[CliHelper] command failed (exit=#{status.exitstatus}): #{cmd.join(" ")}")
-        raise "pi CLI exited with status #{status.exitstatus}: #{stderr.strip}"
+        raise PiExitError, "pi CLI exited with status #{status.exitstatus}: #{stderr.strip}"
       end
 
       stdout
     rescue Timeout::Error
       Rails.logger.error("[CliHelper] timeout after #{TIMEOUT}s: #{cmd.join(" ")}")
-      raise "pi CLI timed out after #{TIMEOUT}s"
+      raise PiExitError, "pi CLI timed out after #{TIMEOUT}s"
     rescue Errno::ENOENT
       raise CliNotAvailableError, "pi CLI not found at '#{@cli_path}'. Is pi installed?"
     end
