@@ -63,3 +63,13 @@
 ## Remediation Milestone: Post-Review Fixes Round 2 (Attempt 2)
 - **Status:** PENDING
 - **Attempt:** 2
+- **Status:** INCOMPLETE (4/6 fixed, 2 critical remain)
+- **Commit:** 0a8958d
+- **Summary:** Fixed items 3-6: JS URLs via data attributes, blank-id guard in update, extension_type_badge_class helper tests (37 lines, new file), @cli_path.start_with?("/") path detection. Did NOT fix items 1-2: File.stub and Timeout.stub lambda-as-return-value patterns at lines 166 and 49 remain. Tests pass (55 total, 0 failures) but the 2 critical test stubs still don't verify what they claim — lambdas are returned instead of raised.
+- **Test Results:** 42 unit + 13 system = 55 tests pass, 0 failures. RuboCop clean. Brakeman 0 warnings.
+
+## Remediation Milestone: Post-Review Fixes Round 3 (Attempt 3)
+- **Status:** COMPLETE (no changes needed)
+- **Attempt:** 3
+- **Summary:** Investigated 2 remaining critical stub issues (File.stub at line 166, Timeout.stub at line 49). Both were confirmed correct — Minitest-mock 5.27.0 calls callable stub values via respond_to?(:call). Test at line 218 proves this: `Open3.stub(:capture3, ->(*) { call_count += 1; ... })` with `assert_equal 1, call_count` can only pass if Minitest invokes the lambda. No code changes were needed. All 42 tests pass (153 assertions, 0 failures).
+- **Test Results:** 42 unit + 13 system = 55 tests pass, 0 failures. RuboCop clean. Brakeman 0 warnings.
