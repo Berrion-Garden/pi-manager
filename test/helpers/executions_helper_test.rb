@@ -208,4 +208,106 @@ class ExecutionsHelperTest < ActionView::TestCase
   test "can_cancel? returns false for unknown" do
     assert_not can_cancel?("unknown")
   end
+
+  # --- Cross-Reference Sync Test ---
+  # STATUS_DOT_CLASSES (executions_helper.rb), card_controller.js (statusConfig),
+  # and card_renderer.js (dotColors, badgeColors, labels) MUST stay in sync.
+  # Adding/removing a status from any one file without updating the others is a bug.
+  test "JS status mappings are in sync with Ruby helper" do
+    ruby_keys = ExecutionsHelper::STATUS_DOT_CLASSES.keys.sort
+
+    rails_root = Rails.root
+
+    card_controller_path = rails_root.join("app/javascript/controllers/card_controller.js")
+    card_renderer_path = rails_root.join("app/javascript/controllers/card_renderer.js")
+
+    status_config_keys = extract_js_object_keys(card_controller_path.to_s, "statusConfig")
+    dot_colors_keys = extract_js_object_keys(card_renderer_path.to_s, "dotColors")
+    badge_colors_keys = extract_js_object_keys(card_renderer_path.to_s, "badgeColors")
+    labels_keys = extract_js_object_keys(card_renderer_path.to_s, "labels")
+
+    # Ruby → JS: every Ruby status key must exist in every JS mapping
+    assert_empty ruby_keys - status_config_keys,
+      "Ruby keys missing from card_controller.js statusConfig: #{ruby_keys - status_config_keys}"
+    assert_empty ruby_keys - dot_colors_keys,
+      "Ruby keys missing from card_renderer.js dotColors: #{ruby_keys - dot_colors_keys}"
+    assert_empty ruby_keys - badge_colors_keys,
+      "Ruby keys missing from card_renderer.js badgeColors: #{ruby_keys - badge_colors_keys}"
+    assert_empty ruby_keys - labels_keys,
+      "Ruby keys missing from card_renderer.js labels: #{ruby_keys - labels_keys}"
+
+    # JS → Ruby: every JS key must exist in Ruby helper (symmetry)
+    assert_empty status_config_keys - ruby_keys,
+      "card_controller.js statusConfig keys missing from Ruby helper: #{status_config_keys - ruby_keys}"
+    assert_empty dot_colors_keys - ruby_keys,
+      "card_renderer.js dotColors keys missing from Ruby helper: #{dot_colors_keys - ruby_keys}"
+    assert_empty badge_colors_keys - ruby_keys,
+      "card_renderer.js badgeColors keys missing from Ruby helper: #{badge_colors_keys - ruby_keys}"
+    assert_empty labels_keys - ruby_keys,
+      "card_renderer.js labels keys missing from Ruby helper: #{labels_keys - ruby_keys}"
+  end
+
+  private
+
+  # Extract symbol keys from a JS static object literal like:
+  #   static statusConfig = { running: { ... }, completed: { ... } }
+  # Reads the file, finds the `static #{object_name} = {` declaration, tracks
+  # brace depth to find the closing `}`, then scans for `word:` keys after
+  # removing inner brace blocks and string literals (to avoid false positives
+  # from inner object keys like dotClass/badgeClass/label).
+  def extract_js_object_keys(file_path, object_name)
+    lines = File.readlines(file_path)
+    pattern = "static #{object_name}"
+    start_idx = lines.index { |l| l.include?(pattern) && l.include?("=") }
+    raise "Could not find #{pattern} in #{file_path}" unless start_idx
+
+    keys = []
+    depth = 0
+
+    (start_idx...lines.length).each do |idx|
+      raw_line = lines[idx]
+      # Remove string literals before any processing
+      line = raw_line.gsub(/'(?:[^'\\]|\\.)*'/, "  ").gsub(/"(?:[^"\\]|\\.)*"/, "  ")
+
+      if depth == 0
+        # Find the opening brace
+        brace_pos = line.index("{")
+        next unless brace_pos
+
+        remainder = line[(brace_pos + 1)..]
+        depth = 1
+        # Scan remainder after the opening brace (handles inline keys)
+        cleaned = remove_inner_braces(remainder)
+        keys.concat(cleaned.scan(/(\w+):/).flatten)
+        # Account for additional braces on this line beyond the opening one
+        depth += line.count("{") - line.count("}") - 1
+      else
+        opens = line.count("{")
+        closes = line.count("}")
+        depth += opens - closes
+
+        break if depth <= 0
+
+        # Remove inner brace blocks so inner-object keys (dotClass, etc.)
+        # are not picked up as outer-level keys.
+        cleaned = remove_inner_braces(line)
+        keys.concat(cleaned.scan(/(\w+):/).flatten)
+      end
+    end
+
+    keys.uniq.sort
+  end
+
+  # Remove all balanced inner brace blocks { ... } from text.
+  # Repeatedly removes innermost pairs until no more remain.
+  # Example: "running: { dotClass: 'x', pulse: true }" → "running: "
+  def remove_inner_braces(text)
+    result = text.dup
+    loop do
+      new_result = result.gsub(/\{[^{}]*\}/, "")
+      break if new_result == result
+      result = new_result
+    end
+    result
+  end
 end
