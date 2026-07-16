@@ -1,52 +1,79 @@
-<%# Stats bar %>
-<div class="grid grid-cols-3 gap-4 mb-8">
-  <div class="bg-slate-900 border border-slate-800 rounded-lg p-4">
-    <div class="text-sm text-slate-400 uppercase tracking-wide">Total</div>
-    <div class="text-3xl font-bold text-slate-100 mt-1"><%= @extensions.size %></div>
-  </div>
-  <div class="bg-slate-900 border border-slate-800 rounded-lg p-4">
-    <div class="text-sm text-slate-400 uppercase tracking-wide">User</div>
-    <div class="text-3xl font-bold text-emerald-400 mt-1"><%= @extensions.count { |e| e[:source] == "user" } %></div>
-  </div>
-  <div class="bg-slate-900 border border-slate-800 rounded-lg p-4">
-    <div class="text-sm text-slate-400 uppercase tracking-wide">System</div>
-    <div class="text-3xl font-bold text-blue-400 mt-1"><%= @extensions.count { |e| e[:source] == "system" } %></div>
-  </div>
-</div>
-
-<%# Install form %>
-<div class="mb-8">
-  <%= form_with model: false, url: extensions_path, method: :post, data: { controller: "install" }, class: "flex gap-3 items-end" do |form| %>
-    <div class="flex-1">
-      <%= form.label :source, "Install extension", class: "block text-sm font-medium text-slate-300 mb-1" %>
-      <%= form.text_field :source, placeholder: "npm:package-name or /path/to/extension", class: "w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
-    </div>
-    <%= form.submit "Install", class: "bg-blue-600 hover:bg-blue-500 text-white font-medium px-5 py-2 rounded-lg transition-colors cursor-pointer" %>
-  <% end %>
-</div>
-
-<%# Card grid %>
-<div data-controller="extensions" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-  <% if @extensions.any? %>
-    <% @extensions.each do |extension| %>
-      <%= link_to extension_path(extension[:name]), class: "block bg-slate-900 border border-slate-800 rounded-lg p-4 hover:border-slate-600 transition-colors" do %>
-        <div class="flex items-start justify-between mb-2">
-          <h3 class="text-base font-semibold text-slate-100 truncate flex-1 mr-2"><%= extension[:name] %></h3>
-          <div class="flex gap-2 shrink-0">
-            <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-blue-900/60 text-blue-300 border border-blue-800"><%= extension[:type] %></span>
-            <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium <%= extension[:source] == "user" ? "bg-emerald-900/60 text-emerald-300 border border-emerald-800" : "bg-slate-700/60 text-slate-300 border border-slate-600" %>"><%= extension[:source] %></span>
-          </div>
+<%# Pi Manager Dashboard — Extension Inventory %>
+<div class="min-h-screen bg-slate-950 text-slate-100">
+  <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-3">
+          <h1 class="text-xl font-bold tracking-tight text-white">π Manager</h1>
+          <span class="text-xs text-slate-500 font-mono">Pi CLI Dashboard</span>
         </div>
-        <p class="text-sm text-slate-500 truncate mb-3"><%= extension[:path]&.truncate(50) || "Path unknown" %></p>
-        <div class="flex justify-end">
-          <%= button_to "Remove", extension_path(extension[:name]), method: :delete, data: { turbo_confirm: "Remove #{extension[:name]}?" }, class: "text-sm text-red-400 hover:text-red-300 transition-colors bg-transparent border border-red-900/50 rounded px-3 py-1 hover:bg-red-950/50 cursor-pointer" %>
+        <div class="flex items-center gap-4">
+          <span class="text-sm text-slate-400">
+            <span class="text-emerald-400 font-semibold"><%= @extensions.count %></span> extensions
+          </span>
+          <button data-action="extensions#refresh"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-300 bg-slate-800 rounded-lg hover:bg-slate-700 transition-colors">
+            <svg data-extensions-target="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            Refresh
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <%# Flash Messages %>
+    <div data-extensions-target="flashes">
+      <% if flash[:notice] %>
+        <div class="mb-6 p-4 rounded-lg bg-emerald-900/30 border border-emerald-800/50 text-emerald-300 text-sm flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <%= flash[:notice] %>
         </div>
       <% end %>
-    <% end %>
-  <% else %>
-    <div class="col-span-full text-center py-16">
-      <p class="text-slate-500 text-lg">No extensions installed yet.</p>
-      <p class="text-slate-600 text-sm mt-1">Use the form above to install an extension.</p>
+      <% if flash[:alert] %>
+        <div class="mb-6 p-4 rounded-lg bg-red-900/30 border border-red-800/50 text-red-300 text-sm flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <%= flash[:alert] %>
+        </div>
+      <% end %>
     </div>
-  <% end %>
+
+    <%# Install Form %>
+    <div class="mb-8 p-6 rounded-xl bg-slate-900/50 border border-slate-800" data-controller="install">
+      <h2 class="text-lg font-semibold text-white mb-4">Install Extension</h2>
+      <%= form_with url: extensions_path, method: :post, data: { action: "install#submit", install_target: "form" }, class: "flex gap-3" do |f| %>
+        <%= f.text_field :source,
+              placeholder: "npm:@scope/package or git:https://...",
+              class: "flex-1 px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-colors",
+              data: { install_target: "input", action: "install#validateInput" } %>
+        <%= f.submit "Install",
+              class: "px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
+              data: { install_target: "submit", disable_with: "Installing..." } %>
+      <% end %>
+      <p data-install-target="message" class="mt-2 text-xs text-slate-500 hidden"></p>
+    </div>
+
+    <%# Extension Grid %>
+    <% if @extensions.any? %>
+      <div data-controller="extensions" data-extensions-target="grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <% @extensions.each do |ext| %>
+          <%= render partial: "extension_card", locals: { ext: ext } %>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="text-center py-16">
+        <svg class="w-12 h-12 mx-auto text-slate-700 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+        </svg>
+        <p class="text-slate-500 text-sm">No extensions installed</p>
+        <p class="text-slate-600 text-xs mt-1">Install an extension using the form above</p>
+      </div>
+    <% end %>
+  </main>
 </div>

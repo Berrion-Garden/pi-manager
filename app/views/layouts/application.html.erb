@@ -1,60 +1,21 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Pi Manager" %></title>
+    <title>π Manager — Pi CLI Dashboard</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Pi Manager">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
     <%= yield :head %>
-
-    <%# Enable PWA manifest for installable apps (route is configured in config/routes.rb) %>
-    <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
+    <%= tag.link rel: "manifest", href: manifest_path(format: :json) %>
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
-
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag "tailwind/application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
-
-  <body class="bg-slate-950 text-slate-100">
-    <%# Nav bar %>
-    <nav class="bg-slate-900 border-b border-slate-800 px-6 py-3">
-      <div class="max-w-7xl mx-auto flex items-center gap-3">
-        <%= link_to root_path, class: "text-lg font-semibold text-slate-100 hover:text-blue-400 transition-colors" do %>
-          Pi Manager
-        <% end %>
-      </div>
-    </nav>
-
-    <%# Flash messages %>
-    <% if flash[:notice].present? %>
-      <div data-turbo-temporary class="max-w-7xl mx-auto mt-4 px-6">
-        <div class="bg-emerald-900/60 border border-emerald-700 text-emerald-200 px-4 py-3 rounded-lg flex items-center justify-between" role="alert">
-          <span><%= flash[:notice] %></span>
-          <button type="button" class="text-emerald-400 hover:text-emerald-200 ml-4" aria-label="Dismiss">&times;</button>
-        </div>
-      </div>
-    <% end %>
-
-    <% if flash[:alert].present? %>
-      <div data-turbo-temporary class="max-w-7xl mx-auto mt-4 px-6">
-        <div class="bg-red-900/60 border border-red-700 text-red-200 px-4 py-3 rounded-lg flex items-center justify-between" role="alert">
-          <span><%= flash[:alert] %></span>
-          <button type="button" class="text-red-400 hover:text-red-200 ml-4" aria-label="Dismiss">&times;</button>
-        </div>
-      </div>
-    <% end %>
-
-    <%# Main content %>
-    <main class="max-w-7xl mx-auto px-6 py-8">
-      <%= yield %>
-    </main>
+  <body class="bg-slate-950 text-slate-100 antialiased">
+    <%= yield %>
   </body>
 </html>

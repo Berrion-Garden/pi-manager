@@ -3,15 +3,13 @@
 class ExtensionsController < ApplicationController
   def index
     @extensions = cli.extensions
-    @error = flash[:alert]
-    @success = flash[:notice]
   end
 
   def show
     @extensions = cli.extensions
     @extension = @extensions.find { |e| e[:name] == params[:id] }
     unless @extension
-      redirect_to extensions_path, alert: "Extension '#{params[:id]}' not found"
+      redirect_to extensions_path, alert: "Extension '#{params[:id]}' not found" and return
     end
   end
 

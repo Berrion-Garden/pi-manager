@@ -1,183 +1,59 @@
-/* Pi Manager — Custom Styles */
+/* Pi Manager — Tailwind v4 CSS */
 
-@keyframes pulse-ring {
-  0% { transform: scale(1); opacity: 0.6; }
-  100% { transform: scale(2.5); opacity: 0; }
+/* Extension Cards */
+@keyframes card-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .skeleton-card {
-    animation: none !important;
-  }
+[data-extensions-target="grid"] > * {
+  animation: card-fade-in 0.3s ease-out;
 }
 
-/* Stat card */
-.stat-card {
-  background: #0f172a;
-  border: 1px solid #1e293b;
-  border-radius: 8px;
-  padding: 12px 20px;
-  transition: border-color 0.15s ease;
+/* Pulse animation for refresh button */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
-.stat-card:hover {
-  border-color: #334155;
+.animate-spin {
+  animation: spin 1s linear infinite;
 }
 
-/* Skeleton card loading placeholder */
-@keyframes skeleton-pulse {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 0.7; }
+/* Flash message slide in */
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.skeleton-card {
-  background: #0f172a;
-  border: 1px solid #1e293b;
-  border-radius: 12px;
-  padding: 16px;
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
-}
-
-.skeleton-card .skeleton-line {
-  height: 10px;
-  background: #1e293b;
-  border-radius: 4px;
-}
-
-.skeleton-card .skeleton-line-sm {
-  height: 8px;
-  background: #1e293b;
-  border-radius: 4px;
-  width: 60%;
-}
-
-.skeleton-card .skeleton-badge {
-  width: 60px;
-  height: 18px;
-  background: #1e293b;
-  border-radius: 9999px;
+[data-extensions-target="flashes"] > *,
+.mb-6:first-child {
+  animation: slide-down 0.2s ease-out;
 }
 
 /* Scrollbar styling */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
-
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #0f172a;
 }
-
 ::-webkit-scrollbar-thumb {
   background: #334155;
-  border-radius: 3px;
+  border-radius: 4px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
   background: #475569;
 }
 
-/* Extension card */
-.extension-card {
-  background: #0f172a;
-  border: 1px solid #1e293b;
-  border-radius: 12px;
-  padding: 16px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.extension-card:hover {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.15);
-}
-
-/* Type badge — extension type (npm, local, etc.) */
-.badge-type {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 9999px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  background: rgba(99, 102, 241, 0.12);
-  color: #818cf8;
-  border: 1px solid rgba(99, 102, 241, 0.2);
-}
-
-/* Source badge — user or system */
-.badge-source {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 9999px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.badge-source--user {
-  background: rgba(16, 185, 129, 0.12);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.2);
-}
-
-.badge-source--system {
-  background: rgba(100, 116, 139, 0.15);
-  color: #94a3b8;
-  border: 1px solid rgba(100, 116, 139, 0.2);
-}
-
-/* Flash message animations */
-@keyframes flash-slide-in {
-  0% {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-  100% {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes flash-fade-out {
-  0% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(100%);
-  }
-}
-
-.flash-notice,
-.flash-alert {
-  animation: flash-slide-in 0.3s ease-out;
-}
-
-.flash-notice {
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  color: #34d399;
-}
-
-.flash-alert {
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  color: #f87171;
-}
-
-/* Refresh pulse — subtle opacity pulse for refresh indicator */
-@keyframes refresh-pulse {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 0.8; }
-}
-
-/* Respect reduced motion for animations */
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .flash-notice,
-  .flash-alert {
-    animation: none !important;
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  [data-extensions-target="grid"] > * {
+    animation: none;
   }
 }
