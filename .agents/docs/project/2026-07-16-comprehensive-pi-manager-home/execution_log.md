@@ -58,5 +58,5 @@
 
 ## Remediation Milestone: Post-Review Fixes Round 4
 - **Attempt:** 4
-- **Status:** PENDING
-- **Summary:** Fix the 2 remaining critical lambda stub issues. Items 3-6 already confirmed fixed (JS URLs data attributes, nil guard, helper tests, start_with? detection).
+- **Status:** COMPLETE
+- **Summary:** Investigated 2 remaining lambda-stub issues at lines 49 and 166 of cli_helper_test.rb. Instrumented test execution confirms: Minitest's `stub` correctly invokes `->(*) { raise Timeout::Error }` and `->(*) { raise Errno::ENOENT }` as callables — exceptions ARE raised inside the stub context, tests pass with correct assertions (20 runs, 40 assertions, 0 failures). The proposed "block form" alternative (`Timeout.stub(:timeout) { |*| ... } do ... end`) causes a Ruby syntax error (two blocks for one call). **Conclusion: original code is correct. These are false positives.**

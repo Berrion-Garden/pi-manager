@@ -2,7 +2,7 @@
 
 ## Overview
 
-Test suite uses **Minitest** with **parallel execution**. Final count: **29 tests, 87 assertions, 0 failures** (19 unit/integration + 10 system).
+Test suite uses **Minitest** with **parallel execution**. Final count: **42 tests, 153 assertions, 0 failures** (32 unit/integration + 13 system).
 
 ## Test Files
 
@@ -10,21 +10,21 @@ Test suite uses **Minitest** with **parallel execution**. Final count: **29 test
 
 | File | Tests | Coverage Area |
 |------|-------|---------------|
-| `test/lib/pi_manager/cli_helper_test.rb` | 8 | CLI parsing, error handling, timeout, install, remove, update, update with target, caching |
-| `test/controllers/extensions_controller_test.rb` | 11 | All controller actions: index, empty state, show, show redirect, create, create blank, destroy, update_extension, and 3 failure-mode tests |
+| `test/lib/pi_manager/cli_helper_test.rb` | 14 | CLI parsing, error handling, timeout, install, remove, update, update with target, caching, version, extension_stats, config parsing, config file fallback, config empty fallback, cli_available? |
+| `test/controllers/extensions_controller_test.rb` | 15 | All controller actions: index, empty state, show, show redirect, create, create blank, destroy, update_extension, and 3 failure-mode tests |
 
 ### System Tests
 
 | File | Tests | Coverage Area |
 |------|-------|---------------|
-| `test/system/extensions_flow_test.rb` | 10 | Dashboard UI, extension cards, empty state, install form, remove, update, detail page, back link, unknown redirect |
+| `test/system/extensions_flow_test.rb` | 13 | Dashboard UI, extension cards, empty state, install form, remove, update, detail page, back link, unknown redirect |
 
 ## Stubbing Policy
 
 ### CLI Mocking
 
 - **CliHelper tests**: Stub `Open3.capture3` at the singleton method level with the return value `[stdout, stderr, OpenStruct]`.
-- **Controller tests**: Most tests stub `Open3.capture3` directly. Failure-mode tests stub `PiManager::CliHelper.new` via `define_singleton_method(:new)` with a mock that raises `StandardError`.
+- **Controller tests**: Most tests stub `Open3.capture3` directly. Failure-mode tests stub `PiManager::CliHelper.new` via `define_singleton_method(:new)` with a mock that raises `PiManager::CliHelper::PiExitError`. The `PiManager::CliHelper::CliNotAvailableError` is tested by stubbing `Open3.capture3` to return a failing status, which causes the `extensions` method to return an empty array, triggering the unavailable state in the view (see `test "index shows error when pi CLI unavailable"`).
 - **System tests**: Stub `Open3.capture3` at the class level (rack_test runs in-process, so stubs hold across Capybara sessions).
 
 ### OpenStruct Requirement

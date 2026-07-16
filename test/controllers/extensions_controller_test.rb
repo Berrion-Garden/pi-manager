@@ -163,7 +163,7 @@ class ExtensionsControllerTest < ActionDispatch::IntegrationTest
   test "create redirects with alert when install fails" do
     cli_mock = Object.new
     cli_mock.define_singleton_method(:cli_available?) { true }
-    cli_mock.define_singleton_method(:install) { |_source| raise RuntimeError, "CLI install failed" }
+    cli_mock.define_singleton_method(:install) { |_source| raise PiManager::CliHelper::PiExitError, "Install failed: CLI install failed" }
     PiManager::CliHelper.stub(:new, cli_mock) do
       post extensions_url, params: { source: "npm:fail-pkg" }
       assert_redirected_to extensions_path
@@ -174,7 +174,7 @@ class ExtensionsControllerTest < ActionDispatch::IntegrationTest
   test "destroy redirects with alert when remove fails" do
     cli_mock = Object.new
     cli_mock.define_singleton_method(:cli_available?) { true }
-    cli_mock.define_singleton_method(:remove) { |_name| raise RuntimeError, "CLI remove failed" }
+    cli_mock.define_singleton_method(:remove) { |_name| raise PiManager::CliHelper::PiExitError, "Remove failed: CLI remove failed" }
     PiManager::CliHelper.stub(:new, cli_mock) do
       delete extension_url("npm:test-pkg")
       assert_redirected_to extensions_path
@@ -195,7 +195,7 @@ class ExtensionsControllerTest < ActionDispatch::IntegrationTest
   test "update_extension redirects with alert when update fails" do
     cli_mock = Object.new
     cli_mock.define_singleton_method(:cli_available?) { true }
-    cli_mock.define_singleton_method(:update) { |_target| raise RuntimeError, "CLI update failed" }
+    cli_mock.define_singleton_method(:update) { |_target| raise PiManager::CliHelper::PiExitError, "Update failed: CLI update failed" }
     PiManager::CliHelper.stub(:new, cli_mock) do
       post update_extension_extension_url("npm:test-pkg")
       assert_redirected_to extensions_path

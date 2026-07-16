@@ -11,6 +11,13 @@ class ExtensionsController < ApplicationController
     end
   end
 
+  rescue_from PiManager::CliHelper::PiExitError do |e|
+    respond_to do |format|
+      format.html { redirect_to extensions_path, alert: e.message }
+      format.json { render json: { error: e.message }, status: :unprocessable_entity }
+    end
+  end
+
   def index
     @cli_available = cli.cli_available?
     @extensions = cli.extensions
@@ -35,24 +42,16 @@ class ExtensionsController < ApplicationController
       return
     end
 
-    begin
-      cli.install(source)
-      Rails.cache.delete("cli/extensions")
-      redirect_to extensions_path, notice: "Installed: #{source}"
-    rescue RuntimeError => e
-      redirect_to extensions_path, alert: "Install failed: #{e.message}"
-    end
+    cli.install(source)
+    Rails.cache.delete("cli/extensions")
+    redirect_to extensions_path, notice: "Installed: #{source}"
   end
 
   def destroy
     name = params[:id]
-    begin
-      cli.remove(name)
-      Rails.cache.delete("cli/extensions")
-      redirect_to extensions_path, notice: "Removed: #{name}"
-    rescue RuntimeError => e
-      redirect_to extensions_path, alert: "Remove failed: #{e.message}"
-    end
+    cli.remove(name)
+    Rails.cache.delete("cli/extensions")
+    redirect_to extensions_path, notice: "Removed: #{name}"
   end
 
   def update_extension
@@ -62,13 +61,9 @@ class ExtensionsController < ApplicationController
       return
     end
 
-    begin
-      cli.update(target)
-      Rails.cache.delete("cli/extensions")
-      redirect_to extensions_path, notice: "Updated: #{target}"
-    rescue RuntimeError => e
-      redirect_to extensions_path, alert: "Update failed: #{e.message}"
-    end
+    cli.update(target)
+    Rails.cache.delete("cli/extensions")
+    redirect_to extensions_path, notice: "Updated: #{target}"
   end
 
   def pi_status

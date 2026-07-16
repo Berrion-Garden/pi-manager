@@ -45,11 +45,11 @@ lib/
 
 test/
 ├── controllers/
-│   └── extensions_controller_test.rb  # 11 integration tests
+│   └── extensions_controller_test.rb  # 15 integration tests
 ├── lib/pi_manager/
-│   └── cli_helper_test.rb             # 8 unit tests
+│   └── cli_helper_test.rb             # 14 unit tests
 ├── system/
-│   └── extensions_flow_test.rb        # 10 system tests
+│   └── extensions_flow_test.rb        # 13 system tests
 └── test_helper.rb                     # Minitest config + parallelize
 ```
 
@@ -75,10 +75,10 @@ This phase was a finalization effort for the rebuilt extensions application. Key
 
 - **CLI binary renamed:** From `bob_26` to `pi` in `cli_helper.rb`
 - **Domain shifted:** From "executions" (agent pipelines) to "extensions" (installed packages)
-- **Application simplified:** Single controller, 2 Stimulus controllers, no helpers/service layer, 29 tests total
+- **Application simplified:** Single controller, 2 Stimulus controllers, no services layer, 42 tests, 153 assertions total
 - **All 3 milestones completed on first attempt** with zero retries:
-  - M1: 19 unit/integration tests fixed and passing (8 CliHelper + 11 controller)
-  - M2: 10 system tests verified passing
+  - M1: 32 unit/integration tests fixed and passing (14 CliHelper + 15 controller)
+  - M2: 13 system tests verified passing
   - M3: Full audit — RuboCop 0 offenses, Brakeman 0 warnings, server health OK
 
 ### Features Skipped or Deferred

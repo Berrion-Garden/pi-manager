@@ -137,7 +137,7 @@ class ExtensionsFlowTest < ApplicationSystemTestCase
 
         find("a[aria-label='Back to extensions']").click
 
-        assert_current_path root_path
+        assert_current_path extensions_path
         assert_text "π Manager"
       end
     end
