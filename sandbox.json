@@ -1,0 +1,50 @@
+{
+  "enabled": false,
+  "network": {
+    "allowNetwork": false,
+    "allowLocalBinding": false,
+    "allowAllUnixSockets": false,
+    "allowUnixSockets": [],
+    "allowedDomains": [
+      "localhost",
+      "berrion.garden",
+      "github.com",
+      "rubygems.org",
+      "unpkg.com",
+      "llms.berrion.garden",
+      "hyphae.mesh.berrion.garden"
+    ],
+    "deniedDomains": []
+  },
+  "filesystem": {
+    "denyRead": [
+      "/Users",
+      "/home"
+    ],
+    "allowRead": [
+      ".",
+      "~/.gitconfig",
+      "~/.config/git/config",
+      "/dev/null",
+      "/home/kyle/.hermes",
+      "/home/kyle/.pi",
+      "/home/kyle/.hypa",
+      "/home",
+      "/tmp",
+      "/var/spool/cron"
+    ],
+    "allowWrite": [
+      ".",
+      "/dev/null",
+      "/home/kyle/.hypa",
+      "/tmp",
+      "/"
+    ],
+    "denyWrite": [
+      "**/.env",
+      "**/.env.*",
+      "**/*.pem",
+      "**/*.key"
+    ]
+  }
+}

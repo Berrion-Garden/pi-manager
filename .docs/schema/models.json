@@ -1,7 +1,0 @@
-[
-  {
-    "model": "ApplicationRecord",
-    "table": "application_records",
-    "associations": []
-  }
-]

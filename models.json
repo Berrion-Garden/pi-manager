@@ -1,0 +1,24 @@
+{
+  "providers": {
+    "berrion-garden": {
+      "baseUrl": "https://llms.berrion.garden/v1",
+      "api": "openai-completions",
+      "apiKey": "pi-is-good",
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false
+      },
+      "models": [
+        { "id": "coder", "contextWindow": 200000 },
+        { "id": "code_reviewer", "reasoning": true, "contextWindow": 200000 },
+        { "id": "tool_caller", "contextWindow": 200000 },
+        { "id": "architect", "reasoning": true, "contextWindow": 500000 },
+        { "id": "designer", "reasoning": true, "contextWindow": 200000 },
+        { "id": "multimodal", "reasoning": true, "contextWindow": 200000, "input": ["text", "image"] },
+        { "id": "orchestrator", "reasoning": true, "contextWindow": 200000 },
+        { "id": "math_reasoner", "reasoning": true, "contextWindow": 64000 },
+        { "id": "summarizer", "contextWindow": 200000 }
+      ]
+    }
+  }
+}

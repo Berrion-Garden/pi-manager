@@ -1,0 +1,69 @@
+{
+    "lastChangelogVersion": "0.80.6",
+    "theme": "dark",
+    "defaultProjectTrust": "always",
+    "extensions": [
+        "npm:@tintinweb/pi-subagents",
+        "/home/kyle/.pi/agent/extensions/lifecycle",
+        "/home/kyle/.pi/agent/extensions/a2a",
+        "/home/kyle/.pi/agent/extensions/bob",
+        "/home/kyle/.pi/agent/extensions/vault",
+        "npm:cc-safety-net",
+        "npm:pi-memory",
+        "npm:pi-fastboot",
+        "npm:@hypabolic/pi-hypa",
+        "npm:context-mode",
+        "npm:pi-search-hub",
+        "npm:@senad-d/observme",
+        "npm:@devkade/pi-plan",
+        "npm:@quintinshaw/pi-dynamic-workflows",
+        "npm:pi-lcm",
+        "npm:@xl0/pi-lovely-rename"
+    ],
+    "defaultProvider": "berrion-garden",
+    "defaultModel": "code_reviewer",
+    "lcm": {
+        "compactionModels": [
+            {
+                "provider": "berrion-garden",
+                "id": "summarizer"
+            }
+        ]
+    },
+    "packages": [
+        "npm:@tintinweb/pi-subagents@0.14.2",
+        "npm:cc-safety-net@1.0.6",
+        "npm:pi-memory@0.3.14",
+        "npm:pi-fastboot@1.0.0",
+        "npm:@hypabolic/pi-hypa@0.1.11",
+        "npm:context-mode@1.0.169",
+        "npm:pi-search-hub@2.8.0",
+        "npm:@senad-d/observme@0.1.5",
+        "npm:@devkade/pi-plan@0.2.2",
+        "npm:@quintinshaw/pi-dynamic-workflows@3.2.0",
+        "npm:pi-lcm@0.1.3",
+        "npm:@xl0/pi-lovely-rename@0.1.3",
+        "/home/kyle/Projects/pi-kanban-dashboard/packages/extension",
+        "/home/kyle/Projects/pi-kanban-dashboard/packages/kanban-plugin/src/bridge/index.ts",
+        "/home/kyle/Projects/pi-kanban-dashboard/packages/automation-plugin/src/bridge/index.ts",
+        "/home/kyle/Projects/pi-kanban-dashboard/packages/flows-plugin/src/bridge/index.ts",
+        "/home/kyle/Projects/pi-kanban-dashboard/packages/goal-plugin/src/bridge/index.ts",
+        "/home/kyle/Projects/pi-kanban-dashboard/packages/flows-anthropic-bridge-plugin/src/bridge/index.ts",
+        "npm:pi-landstrip@0.17.30"
+    ],
+    "defaultThinkingLevel": "high",
+    "dashboardPluginBridges": {
+        "dashboard-kanban-plugin": "/home/kyle/Projects/pi-kanban-dashboard/packages/kanban-plugin/src/bridge/index.ts",
+        "dashboard-automation": "/home/kyle/Projects/pi-kanban-dashboard/packages/automation-plugin/src/bridge/index.ts",
+        "dashboard-flows": "/home/kyle/Projects/pi-kanban-dashboard/packages/flows-plugin/src/bridge/index.ts",
+        "dashboard-goal": "/home/kyle/Projects/pi-kanban-dashboard/packages/goal-plugin/src/bridge/index.ts",
+        "dashboard-flows-anthropic-bridge": "/home/kyle/Projects/pi-kanban-dashboard/packages/flows-anthropic-bridge-plugin/src/bridge/index.ts"
+    },
+    "_dashboardManagedPackages": {
+        "/home/kyle/Projects/pi-kanban-dashboard/packages/kanban-plugin/src/bridge/index.ts": "dashboard-kanban-plugin",
+        "/home/kyle/Projects/pi-kanban-dashboard/packages/automation-plugin/src/bridge/index.ts": "dashboard-automation",
+        "/home/kyle/Projects/pi-kanban-dashboard/packages/flows-plugin/src/bridge/index.ts": "dashboard-flows",
+        "/home/kyle/Projects/pi-kanban-dashboard/packages/goal-plugin/src/bridge/index.ts": "dashboard-goal",
+        "/home/kyle/Projects/pi-kanban-dashboard/packages/flows-anthropic-bridge-plugin/src/bridge/index.ts": "dashboard-flows-anthropic-bridge"
+    }
+}

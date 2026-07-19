@@ -1,0 +1,8 @@
+{
+  "defaultBackend": "auto",
+  "backends": {
+    "searxng": { "enabled": true, "instanceUrl": "https://searxng.agents.berrion.garden" },
+    "jina": { "enabled": true },
+    "duckduckgo": { "enabled": true }
+  }
+}

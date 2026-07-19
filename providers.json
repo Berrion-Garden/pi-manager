@@ -1,0 +1,9 @@
+{
+  "providers": {
+    "Berrion Garden": {
+      "baseUrl": "https://llms.berrion.garden/v1",
+      "apiKey": "Pi Hub",
+      "api": "openai-completions"
+    }
+  }
+}
