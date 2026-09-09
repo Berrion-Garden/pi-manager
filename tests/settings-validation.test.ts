@@ -47,11 +47,20 @@ describe("settings.json", () => {
     }
   });
 
+  // packages entries carry an exact version pin (npm:name@ver); extensions
+  // entries are unversioned refs. Compare on the base name.
+  const baseName = (s: string) => {
+    const rest = s.replace("npm:", "");
+    const at = rest.lastIndexOf("@");
+    return at > 0 ? rest.slice(0, at) : rest;
+  };
+
   it("packages array is a subset of extensions (every package is also listed as extension)", () => {
     const packages = (settings as any).packages as string[] | undefined;
     if (!packages) return;
+    const extBases = new Set(settings.extensions!.map(baseName));
     for (const pkg of packages) {
-      expect(settings.extensions, `package ${pkg} should also be in extensions`).toContain(pkg);
+      expect(extBases.has(baseName(pkg)), `package ${pkg} should also be in extensions`).toBe(true);
     }
   });
 
@@ -59,7 +68,7 @@ describe("settings.json", () => {
     const packages = (settings as any).packages as string[] | undefined;
     if (!packages) return;
     for (const pkg of packages) {
-      const pkgName = pkg.replace("npm:", "");
+      const pkgName = baseName(pkg);
       const pkgDir = path.join(NPM_MODULES, pkgName);
       expect(fs.existsSync(pkgDir), `package not installed: ${pkgName}`).toBe(true);
     }

@@ -81,7 +81,9 @@ describe("real complete() — every model hits the provider", { timeout: 180_000
         apiKey: (auth as any).apiKey,
         headers: (auth as any).headers,
         env: (auth as any).env,
-        maxTokens: 256,
+        // routing models can consume the whole budget on hidden reasoning
+        // before emitting any block (stop=length, 0 content) at low caps.
+        maxTokens: 2048,
       });
 
       expect(response.role).toBe("assistant");
@@ -121,7 +123,9 @@ describe("real complete() — model-specific capabilities", { timeout: 120_000 }
         apiKey: (auth as any).apiKey,
         headers: (auth as any).headers,
         env: (auth as any).env,
-        maxTokens: 512,
+        // berrion routing models spend budget on hidden reasoning before
+        // emitting blocks; 512 intermittently hits stop=length with 0 blocks.
+        maxTokens: 2048,
       });
 
       expect(response.content.length, `'${modelId}' produced no content blocks`).toBeGreaterThan(0);
