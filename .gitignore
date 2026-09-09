@@ -48,3 +48,8 @@ observme.yaml
 *.swo
 *~
 .DS_Store
+
+# machine-local runtime state
+.pi-hermes-locks.sqlite*
+models-store.json
+pi-hermes-memory/daily/
